@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LandGuard — GeoInt & Evakuasi Longsor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>
+        :root {
+            --taupe: #927e69;
+            --taupe2: #a99580;
+            --bg: #efede7;
+            --surface: #f8f6f1;
+            --white: #fff;
+            --border: #e2ddd3;
+            --ink: #302920;
+            --muted: #756b60;
+            --red: #c84b31;
+            --redbg: #fcece8;
+            --amber: #bd741c;
+            --amberbg: #fff4e4;
+            --green: #2e7043;
+            --greenbg: #e9f4ec;
+            --blue: #2563eb;
+            --shadow: 0 8px 26px rgba(54, 43, 33, .07)
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .sidebar {
+            width: 250px;
+            flex: 0 0 250px;
+            background: var(--taupe);
+            color: #fff;
+            padding: 22px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 8px 20px;
+            border-bottom: 1px solid #ffffff30
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: #f8f6f1;
+            color: #4e3f30;
+            display: grid;
+            place-items: center;
+            font-weight: 800
+        }
+
+        .brand b {
+            font-size: 17px
+        }
+
+        .brand small {
+            display: block;
+            font-size: 10px;
+            color: #ffffffc9;
+            margin-top: 3px
+        }
+
+        .nav {
+            display: grid;
+            gap: 6px
+        }
+
+        .nav button {
+            border: 0;
+            background: transparent;
+            color: #fff;
+            padding: 12px;
+            border-radius: 11px;
+            text-align: left;
+            font: 600 13px 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            display: flex;
+            gap: 11px;
+            align-items: center
+        }
+
+        .nav button:hover,
+        .nav button.active {
+            background: #f8f6f1;
+            color: #4e3f30
+        }
+
+        .nav .count {
+            margin-left: auto;
+            background: var(--red);
+            color: #fff;
+            border-radius: 20px;
+            padding: 2px 7px;
+            font-size: 10px
+        }
+
+        .side-note {
+            margin-top: auto;
+            background: #493b2e55;
+            border: 1px solid #ffffff30;
+            padding: 13px;
+            border-radius: 13px;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #fff
+        }
+
+        .side-note strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 11px
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 24px 26px 40px
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+            letter-spacing: -.6px
+        }
+
+        .topbar p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .btn,
+        select,
+        input,
+        textarea {
+            font: inherit
+        }
+
+        .btn {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--ink);
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            filter: brightness(.97)
+        }
+
+        .btn.primary {
+            background: var(--taupe);
+            color: #fff;
+            border-color: var(--taupe)
+        }
+
+        .btn.danger {
+            background: var(--red);
+            color: #fff;
+            border-color: var(--red)
+        }
+
+        .btn.zone-on {
+            background: var(--greenbg);
+            color: var(--green);
+            border-color: #b8d8c2
+        }
+
+        .btn.zone-off {
+            background: var(--redbg);
+            color: var(--red);
+            border-color: #eabcb2
+        }
+
+        .btn.gps-custom-on {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe
+        }
+
+        .gps-banner {
+            display: none;
+            margin-bottom: 10px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            font-size: 11px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .gps-banner.show {
+            display: flex
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        .page {
+            display: none
+        }
+
+        .page.active {
+            display: block
+        }
+
+        .notice {
+            display: none;
+            background: var(--redbg);
+            border: 1px solid #f2c4b9;
+            color: #8e2e1c;
+            padding: 13px 15px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px
+        }
+
+        .notice.show {
+            display: flex
+        }
+
+        .notice button {
+            flex-shrink: 0
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr);
+            gap: 15px
+        }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+            min-width: 0
+        }
+
+        .panel h2 {
+            font-size: 13px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px
+        }
+
+        .sub {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-top: -5px;
+            margin-bottom: 12px
+        }
+
+        .map-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px
+        }
+
+        .map-head strong {
+            font-size: 13px
+        }
+
+        .map-head span {
+            font-size: 10px;
+            color: var(--muted)
+        }
+
+        #main-map {
+            height: 470px;
+            width: 100%;
+            border-radius: 11px;
+            z-index: 1;
+            background: #e8e4db
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 11px;
+            font-size: 10px;
+            color: var(--muted)
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block
+        }
+
+        .paper-pin {
+            background: #2563eb;
+            color: #fff;
+            border: 2px solid #fff;
+            border-radius: 7px;
+            width: 24px;
+            height: 24px;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.45)
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px
+        }
+
+        .metric {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 11px
+        }
+
+        .metric small {
+            font-size: 10px;
+            color: var(--muted)
+        }
+
+        .metric b {
+            display: block;
+            font-size: 18px;
+            margin-top: 5px
+        }
+
+        .metric p {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .timeline {
+            display: grid;
+            gap: 8px;
+            max-height: 420px;
+            overflow: auto
+        }
+
+        .item {
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--amber);
+            border-radius: 9px;
+            padding: 10px;
+            cursor: pointer
+        }
+
+        .item.high {
+            border-left-color: var(--red)
+        }
+
+        .item.low {
+            border-left-color: #0d9488
+        }
+
+        .item b {
+            font-size: 11px;
+            display: block
+        }
+
+        .item small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+            margin-top: 4px
+        }
+
+        .pill {
+            font-size: 9px;
+            font-weight: 800;
+            border-radius: 20px;
+            padding: 4px 7px;
+            background: var(--amberbg);
+            color: var(--amber);
+            white-space: nowrap
+        }
+
+        .pill.high {
+            background: var(--redbg);
+            color: var(--red)
+        }
+
+        .pill.low {
+            background: #e6f7f5;
+            color: #0f766e
+        }
+
+        .pill.safe {
+            background: var(--greenbg);
+            color: var(--green)
+        }
+
+        .stack {
+            display: grid;
+            gap: 14px
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 12px
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 11px;
+            outline: none
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--taupe)
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 76px
+        }
+
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px
+        }
+
+        .hint {
+            font-size: 10px;
+            color: var(--muted);
+            line-height: 1.55
+        }
+
+        .result {
+            margin-top: 12px;
+            padding: 13px;
+            border-radius: 11px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 11px;
+            line-height: 1.7
+        }
+
+        .result.good {
+            background: var(--greenbg);
+            border-color: #c7e1ce
+        }
+
+        .result.warn {
+            background: var(--amberbg);
+            border-color: #f0d5aa
+        }
+
+        .result.bad {
+            background: var(--redbg);
+            border-color: #efc4ba
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 11px
+        }
+
+        .risk-card {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 13px
+        }
+
+        .risk-card h3 {
+            font-size: 12px;
+            margin-bottom: 8px
+        }
+
+        .risk-score {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 4px 0
+        }
+
+        .bar {
+            height: 7px;
+            background: #e8e3d9;
+            border-radius: 9px;
+            overflow: hidden;
+            margin: 8px 0
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            border-radius: 9px
+        }
+
+        .risk-card p {
+            font-size: 10px;
+            color: var(--muted);
+            line-height: 1.6
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .toolbar select {
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            font-size: 10px
+        }
+
+        .region-picker {
+            position: relative;
+            min-width: 195px
+        }
+
+        .region-trigger {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-align: left
+        }
+
+        .region-trigger:hover {
+            border-color: var(--taupe)
+        }
+
+        .region-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            min-width: 220px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            box-shadow: var(--shadow);
+            z-index: 600;
+            overflow: hidden
+        }
+
+        .region-dropdown.open {
+            display: block
+        }
+
+        .region-search-box {
+            padding: 7px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface)
+        }
+
+        .region-search-box input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 10px;
+            outline: none
+        }
+
+        .region-search-box input:focus {
+            border-color: var(--taupe)
+        }
+
+        .region-options {
+            max-height: 210px;
+            overflow-y: auto;
+            padding: 4px
+        }
+
+        .region-opt {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: var(--ink);
+            padding: 7px 9px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: block
+        }
+
+        .region-opt:hover {
+            background: var(--surface)
+        }
+
+        .region-opt.active {
+            background: var(--taupe);
+            color: #fff
+        }
+
+        .region-empty {
+            padding: 10px;
+            font-size: 10px;
+            color: var(--muted);
+            text-align: center
+        }
+
+        .shelter-picker {
+            position: relative;
+            width: 100%
+        }
+
+        .shelter-trigger {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: left
+        }
+
+        .shelter-trigger:hover,
+        .shelter-trigger.open {
+            border-color: var(--taupe)
+        }
+
+        .shelter-trigger-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex: 1;
+            min-width: 0
+        }
+
+        .shelter-name-txt {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .shelter-dist-badge {
+            flex-shrink: 0;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 2px 7px;
+            border-radius: 99px;
+            white-space: nowrap
+        }
+
+        .shelter-dist-badge.nearest {
+            background: var(--greenbg);
+            color: var(--green);
+            border-color: #c7e1ce
+        }
+
+        .shelter-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            z-index: 650;
+            max-height: 240px;
+            overflow-y: auto;
+            padding: 4px
+        }
+
+        .shelter-dropdown.open {
+            display: block
+        }
+
+        .shelter-opt {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: var(--ink);
+            padding: 8px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left
+        }
+
+        .shelter-opt:hover {
+            background: var(--surface)
+        }
+
+        .shelter-opt.active {
+            background: #2563eb;
+            color: #fff
+        }
+
+        .shelter-opt.active .shelter-dist-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.35)
+        }
+
+        .statusline {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 8px;
+            line-height: 1.6
+        }
+
+        .json {
+            background: #29241f;
+            color: #eee5d9;
+            padding: 14px;
+            border-radius: 11px;
+            overflow: auto;
+            max-height: 430px;
+            font: 10px/1.6 ui-monospace, monospace;
+            white-space: pre-wrap;
+            word-break: break-word
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 11px;
+            margin-top: 10px
+        }
+
+        .member-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 13px;
+            display: flex;
+            align-items: center;
+            gap: 11px
+        }
+
+        .member-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--taupe);
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0
+        }
+
+        .member-card b {
+            font-size: 12px;
+            display: block;
+            line-height: 1.4
+        }
+
+        .member-card small {
+            font-size: 10px;
+            color: var(--muted);
+            display: block;
+            margin-top: 2px
+        }
+
+        .about-prose {
+            font-size: 11px;
+            color: var(--ink);
+            line-height: 1.75;
+            display: grid;
+            gap: 9px
+        }
+
+        .about-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 4px
+        }
+
+        .about-list-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--taupe);
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 11px;
+            line-height: 1.65
+        }
+
+        .about-list-item b {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 2px;
+            color: var(--ink)
+        }
+
+        .empty {
+            font-size: 11px;
+            color: var(--muted);
+            padding: 16px;
+            text-align: center;
+            border: 1px dashed var(--border);
+            border-radius: 10px
+        }
+
+        .footer-note {
+            font-size: 10px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-top: 13px
+        }
+
+        .leaflet-popup-content {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 11px;
+            line-height: 1.6
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #17130f88;
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .modal.open {
+            display: flex
+        }
+
+        .modal-box {
+            width: min(760px, 100%);
+            background: #fff;
+            border-radius: 15px;
+            padding: 17px
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px
+        }
+
+        .modal-head b {
+            font-size: 14px
+        }
+
+        #picker-map {
+            height: 390px;
+            border-radius: 10px
+        }
+
+        .evac-visual {
+            display: none;
+            margin-top: 15px;
+            grid-template-columns: minmax(0, 1.65fr) minmax(240px, .85fr);
+            gap: 15px;
+            align-items: start
+        }
+
+        .evac-visual.show {
+            display: grid
+        }
+
+        #evac-map {
+            height: 380px;
+            width: 100%;
+            border-radius: 11px;
+            z-index: 1;
+            background: #e8e4db
+        }
+
+        .hazard-warn-pin {
+            background: #c84b31;
+            color: #fff;
+            border: 2.5px solid #fff;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 14px;
+            box-shadow: 0 0 0 6px rgba(200, 75, 49, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3);
+            animation: pulseHazard 1.5s infinite
+        }
+
+        @keyframes pulseHazard {
+            0% { box-shadow: 0 0 0 2px rgba(200, 75, 49, 0.55), 0 4px 10px rgba(0, 0, 0, 0.3); }
+            70% { box-shadow: 0 0 0 13px rgba(200, 75, 49, 0), 0 4px 10px rgba(0, 0, 0, 0.3); }
+            100% { box-shadow: 0 0 0 2px rgba(200, 75, 49, 0), 0 4px 10px rgba(0, 0, 0, 0.3); }
+        }
+
+        .evac-stat-grid {
+            display: grid;
+            gap: 10px
+        }
+
+        .evac-stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 13px
+        }
+
+        .evac-stat small {
+            font-size: 10px;
+            color: var(--muted);
+            display: block
+        }
+
+        .evac-stat b {
+            font-size: 22px;
+            display: block;
+            margin-top: 4px;
+            color: var(--ink)
+        }
+
+        .evac-stat span {
+            font-size: 10px;
+            color: var(--muted);
+            display: block;
+            margin-top: 4px;
+            line-height: 1.5
+        }
+
+        .evac-rec-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: var(--greenbg);
+            color: var(--green);
+            border: 1px solid #c7e1ce;
+            font-size: 10px;
+            font-weight: 700
+        }
+
+        .evac-modes {
+            margin-top: 9px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+            display: grid;
+            gap: 5px;
+            font-size: 10px;
+            color: var(--ink)
+        }
+
+        .evac-mode-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 7px;
+            border-radius: 6px;
+            background: #fff;
+            border: 1px solid var(--border)
+        }
+
+        .evac-mode-row.best {
+            background: var(--greenbg);
+            border-color: #b8d8c2;
+            font-weight: 700;
+            color: var(--green)
+        }
+
+        @media(max-width:900px) {
+            .evac-visual.show {
+                grid-template-columns: 1fr
+            }
+
+            #evac-map {
+                height: 320px
+            }
+        }
+
+        .mobile-nav {
+            display: none
+        }
+
+        @media(max-width:1050px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .main {
+                padding: 19px
+            }
+
+            .sidebar {
+                width: 220px;
+                flex-basis: 220px
+            }
+        }
+
+        @media(max-width:720px) {
+            .app {
+                display: block;
+                padding-bottom: 65px
+            }
+
+            .sidebar {
+                display: none
+            }
+
+            .main {
+                padding: 15px 12px 30px
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column
+            }
+
+            .topbar h1 {
+                font-size: 19px
+            }
+
+            .top-actions {
+                width: 100%
+            }
+
+            .top-actions .btn {
+                flex: 1
+            }
+
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 900;
+                background: #fff;
+                border-top: 1px solid var(--border);
+                justify-content: space-around;
+                padding: 7px 3px calc(7px + env(safe-area-inset-bottom))
+            }
+
+            .mobile-nav button {
+                border: 0;
+                background: transparent;
+                color: var(--muted);
+                font-size: 9px;
+                font-weight: 700;
+                display: grid;
+                gap: 3px;
+                justify-items: center;
+                padding: 4px
+            }
+
+            .mobile-nav button.active {
+                color: var(--taupe)
+            }
+
+            #main-map {
+                height: 370px
+            }
+
+            .split {
+                grid-template-columns: 1fr
+            }
+
+            .row2 {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .notice {
+                align-items: flex-start
+            }
+
+            .map-head {
+                align-items: flex-start;
+                flex-direction: column
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">LG</div>
+                <div><b>LandGuard</b><small>GeoInt & Evakuasi Longsor</small></div>
+            </div>
+            <nav class="nav" id="side-nav"><button class="active" data-page="dashboard"
+                    onclick="showPage('dashboard')">▦ Dashboard</button><button data-page="geoint"
+                    onclick="showPage('geoint')">🌐︎ Analisis GeoInt</button><button data-page="evac"
+                    onclick="showPage('evac')">➜ Jalur Evakuasi</button><button data-page="reports"
+                    onclick="showPage('reports')">⚑ Laporan Warga <span class="count"
+                        id="report-count">0</span></button><button data-page="integration"
+                    onclick="showPage('integration')">⚙ Integrasi Data</button><button data-page="team"
+                    onclick="showPage('team')">👥︎ Identitas Kelompok</button></nav>
+            <div class="side-note"><strong>MODE PROTOTIPE</strong>Data contoh ditandai sebagai simulasi. GPS, peta, dan
+                routing memerlukan izin perangkat serta koneksi internet. Laporan warga terhubung langsung ke database Supabase.</div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <h1 id="page-title">Dashboard Pemantauan Longsor</h1>
+                    <p id="page-desc">Peta kejadian, zona kewaspadaan, dan lokasi pengguna</p>
+                </div>
+                <div class="top-actions"><button class="btn" onclick="locateUser()">◎ Lokasi Saya</button><button
+                        class="btn" id="custom-gps-btn" onclick="toggleCustomGpsMode()">⌖ Custom Lokasi GPS</button><button
+                        class="btn primary" onclick="syncBPBDData()">↻ Ambil Data API</button></div>
+            </header>
+            <div class="notice" id="geofence-alert">
+                <div><b>⚠ PERINGATAN GEOFENCE</b>
+                    <div id="geofence-text">Lokasi Anda terdeteksi dekat area kewaspadaan.</div>
+                </div><button class="btn" onclick="dismissAlert()">Tutup</button>
+            </div>
+            <section class="page active" id="page-dashboard">
+                <div class="grid">
+                    <div class="panel">
+                        <div class="map-head">
+                            <div><strong>Peta Spasial Kejadian & Zona Kewaspadaan</strong><br><span id="map-source">Peta
+                                    dasar OpenStreetMap • Data kejadian simulasi</span></div>
+                            <div class="toolbar"><div class="region-picker" id="region-picker"><button type="button"
+                                        class="region-trigger" id="region-trigger" onclick="toggleRegionDropdown()"><span
+                                            id="region-label">D.I. Yogyakarta</span><span>▾</span></button><div
+                                        class="region-dropdown" id="region-dropdown"><div class="region-search-box"><input
+                                                id="region-search" type="search" placeholder="Cari provinsi..."
+                                                aria-label="Cari provinsi" oninput="renderRegionOptions(this.value)"></div><div
+                                            class="region-options" id="region-options"></div></div><select id="region"
+                                        style="display:none" onchange="changeRegionScope(this.value)"></select></div><button
+                                    class="btn zone-on" id="zone-toggle-btn" onclick="toggleHazards()">ON</button></div>
+                        </div>
+                        <div class="gps-banner" id="custom-gps-banner">
+                            <span><b>Mode Custom Lokasi Aktif:</b> Klik titik mana saja pada peta untuk menempatkan lokasi GPS simulasi Anda.</span>
+                            <button type="button" class="btn" style="padding:5px 9px;font-size:10px" onclick="toggleCustomGpsMode(false)">Selesai</button>
+                        </div>
+                        <div id="main-map"></div>
+                        <div class="map-legend"><span class="legend"><i class="dot"
+                                    style="background:#c84b31"></i>Risiko tinggi</span><span class="legend"><i
+                                    class="dot" style="background:#bd741c"></i>Risiko sedang</span><span
+                                class="legend"><i class="dot" style="background:#0d9488"></i>Risiko ringan</span><span
+                                class="legend"><i class="dot" style="background:#2e7043"></i>Posko</span><span
+                                class="legend"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Laporan warga</span><span
+                                class="legend"><i class="dot" style="background:#2563eb"></i>Lokasi pengguna</span>
+                        </div>
+                    </div>
+                    <div class="stack">
+                        <div class="panel">
+                            <h2>Ringkasan Wilayah <span class="pill" id="region-status">DATA CONTOH</span></h2>
+                            <div class="metrics">
+                                <div class="metric"><small>Titik kejadian</small><b id="metric-incidents">4</b>
+                                    <p>Data pada dataset aktif</p>
+                                </div>
+                                <div class="metric"><small>Risiko tinggi</small><b id="metric-high">2</b>
+                                    <p>Label pada data sumber</p>
+                                </div>
+                                <div class="metric"><small>Posko evakuasi</small><b id="metric-shelters">3</b>
+                                    <p>Titik kumpul & posko</p>
+                                </div>
+                                <div class="metric"><small>Laporan warga</small><b id="metric-reports">0</b>
+                                    <p>Tersimpan di Supabase</p>
+                                </div>
+                            </div>
+                            <p class="footer-note">Angka mengikuti dataset yang sedang dimuat, bukan statistik resmi
+                                kondisi terkini.</p>
+                        </div>
+                        <div class="panel">
+                            <h2>Daftar Kejadian</h2>
+                            <div class="timeline" id="incident-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="page" id="page-geoint">
+                <div class="panel">
+                    <h2>Analisis Parameter Kerawanan <span class="pill">MODEL ILUSTRATIF</span></h2>
+                    <p class="sub">Skor dihitung dari kemiringan lereng dan curah hujan yang tersedia pada dataset
+                        contoh. Bobot dan ambang ini hanya untuk demonstrasi, bukan model resmi atau prediksi bencana
+                        tervalidasi.</p>
+                    <div class="cards" id="geoint-cards"></div>
+                    <p class="footer-note">Rumus demo: skor lereng (maks. 50) + skor hujan (maks. 50). Untuk penelitian,
+                        bobot, ambang, resolusi data, dan validasi harus ditetapkan dari referensi ilmiah serta data
+                        instansi berwenang.</p>
+                </div>
+            </section>
+            <section class="page" id="page-evac">
+                <div class="split">
+                    <div class="panel">
+                        <h2>Kalkulasi Rute Evakuasi</h2>
+                        <p class="sub">Gunakan GPS aktual atau titik awal kejadian. Sistem meminta rute jalan dari
+                            layanan OSRM lalu memeriksa kedekatannya dengan buffer kejadian yang terdaftar.</p>
+                        <div class="field"><label>Titik Awal</label><select id="route-origin" onchange="updateShelterSort(true)">
+                                <option value="gps">Lokasi GPS saya (jika tersedia)</option>
+                            </select></div>
+                        <div class="field"><label>Posko Tujuan</label><div class="shelter-picker" id="shelter-picker"><button type="button" class="shelter-trigger" id="shelter-trigger" onclick="toggleShelterDropdown()"><span class="shelter-trigger-main"><span class="shelter-name-txt" id="shelter-selected-name">Memuat posko...</span><span class="shelter-dist-badge" id="shelter-selected-dist" style="display:none"></span></span><span style="color:var(--muted);font-size:10px">▾</span></button><div class="shelter-dropdown" id="shelter-dropdown"></div><select id="route-dest" style="display:none"></select></div></div><button
+                            class="btn primary" style="width:100%" onclick="computeEvacuationRoute()">Hitung
+                            Rute</button>
+                        <div class="result" id="route-result">Pilih posko tujuan, lalu tekan Hitung Rute.</div>
+                        <p class="footer-note">Rute dari OSRM bukan jaminan aman. Pemeriksaan bahaya hanya membandingkan
+                            garis rute dengan titik kejadian yang dimuat; kondisi jalan dan penutupan aktual wajib
+                            dikonfirmasi kepada BPBD/petugas.</p>
+                    </div>
+                    <div class="panel">
+                        <h2>Petunjuk Keselamatan</h2>
+                        <div class="timeline">
+                            <div class="item"><b>Jauhi lereng dan tebing</b><small>Hindari area di bawah lereng curam,
+                                    terutama saat hujan lebat atau muncul retakan.</small></div>
+                            <div class="item"><b>Ikuti arahan petugas</b><small>Gunakan jalur dan titik kumpul yang
+                                    ditetapkan otoritas setempat.</small></div>
+                            <div class="item"><b>Jangan mengandalkan aplikasi saja</b><small>Jika ada tanda bahaya,
+                                    segera menjauh ke tempat aman dan hubungi layanan darurat setempat.</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="evac-visual" id="evac-visual">
+                    <div class="panel">
+                        <div class="map-head">
+                            <div><strong>Peta Spasial Jalur Evakuasi</strong><br><span id="evac-map-sub">Visualisasi rute jalan menuju posko tujuan</span></div>
+                            <span class="pill safe" id="evac-route-badge">RUTE AKTIF</span>
+                        </div>
+                        <div id="evac-map"></div>
+                        <div class="map-legend">
+                            <span class="legend"><i class="dot" style="background:#2563eb"></i>Titik Awal</span>
+                            <span class="legend"><i class="dot" style="background:#2e7043"></i>Jalur & Posko Tujuan</span>
+                            <span class="legend"><i class="dot" style="background:#c84b31"></i>Zona Rawan Terlewati (⚠)</span>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h2>Ringkasan Perjalanan</h2>
+                        <div class="evac-stat-grid">
+                            <div class="evac-stat">
+                                <small>Jarak Tempuh</small>
+                                <b id="evac-distance">- km</b>
+                                <span id="evac-origin-label">Dari titik awal terpilih</span>
+                            </div>
+                            <div class="evac-stat">
+                                <small>Estimasi Waktu Tempuh</small>
+                                <b id="evac-duration">- menit</b>
+                                <div class="evac-rec-badge" id="evac-mode-rec">Rekomendasi: -</div>
+                                <div class="evac-modes" id="evac-modes-list"></div>
+                                <span id="evac-dest-label">Menuju posko tujuan</span>
+                            </div>
+                            <div class="evac-stat">
+                                <small>Status Keamanan Jalur</small>
+                                <b id="evac-safety-status" style="font-size:14px">-</b>
+                                <span id="evac-safety-detail">Pemeriksaan terhadap radius zona longsor</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="page" id="page-reports">
+                <div class="split">
+                    <div class="panel">
+                        <h2>Buat Laporan Kejadian</h2>
+                        <form id="report-form" onsubmit="submitCitizenReport(event)">
+                            <div class="field"><label>Nama Pelapor</label><input id="rep-name" maxlength="80" required
+                                    placeholder="Nama / inisial"></div>
+                            <div class="field"><label>Lokasi Kejadian</label><input id="rep-location" maxlength="140"
+                                    required placeholder="Dusun, desa, kecamatan"></div>
+                            <div class="row2">
+                                <div class="field"><label>Latitude</label><input id="rep-lat" type="number" step="any"
+                                        min="-90" max="90" required value="-7.6485"></div>
+                                <div class="field"><label>Longitude</label><input id="rep-lng" type="number" step="any"
+                                        min="-180" max="180" required value="110.1452"></div>
+                            </div>
+                            <div class="toolbar" style="margin-bottom:12px"><button class="btn" type="button"
+                                    onclick="openPicker()">Pilih titik di peta</button><button class="btn" type="button"
+                                    onclick="useGpsForReport()">Gunakan GPS</button></div>
+                            <div class="field"><label>Perkiraan tingkat keparahan</label><select id="rep-severity">
+                                    <option value="TINGGI">Tinggi — akses tertutup / membahayakan</option>
+                                    <option value="SEDANG">Sedang — longsoran sebagian / perlu diwaspadai</option>
+                                    <option value="RINGAN">Ringan — guguran kecil / retakan awal tanah</option>
+                                </select></div>
+                            <div class="field"><label>Deskripsi kondisi</label><textarea id="rep-desc" maxlength="600"
+                                    required
+                                    placeholder="Jelaskan kondisi yang terlihat. Hindari mendekati lokasi berbahaya."></textarea>
+                            </div><button class="btn primary" type="submit" style="width:100%">Kirim Laporan ke Database</button>
+                            <p class="footer-note">Laporan yang dikirim akan langsung tersimpan ke database Supabase dan dapat dilihat secara real-time.</p>
+                        </form>
+                    </div>
+                    <div class="panel">
+                        <h2>Riwayat Laporan Warga <span class="pill safe" id="local-report-tag">SUPABASE</span></h2>
+                        <div class="timeline" id="citizen-reports"></div><button class="btn" style="margin-top:12px"
+                            onclick="exportReports()">Ekspor laporan JSON</button>
+                    </div>
+                </div>
+            </section>
+            <section class="page" id="page-integration">
+                <div class="split">
+                    <div class="panel">
+                        <h2>Konfigurasi Sumber Data</h2>
+                        <p class="sub">Masukkan endpoint resmi yang telah dikonfirmasi dan memiliki izin akses. Aplikasi
+                            akan mencoba mengambil JSON melalui fetch. Endpoint dapat gagal jika tidak tersedia atau
+                            membatasi CORS.</p>
+                        <div class="field"><label>URL API BPBD / BNPB</label><input id="api-url" type="url"
+                                placeholder="https://alamat-api-resmi/..." /></div><button class="btn primary"
+                            onclick="syncBPBDData()">Uji & Ambil Data</button>
+                        <div class="result" id="api-status">Belum ada endpoint API yang dikonfigurasi. Saat ini aplikasi
+                            menggunakan data contoh.</div>
+                        <p class="footer-note">Tidak ada endpoint BPBD yang diasumsikan valid. Jangan menampilkan data
+                            sebagai real-time sebelum API, format payload, waktu pembaruan, dan otoritas sumber
+                            diverifikasi.</p>
+                    </div>
+                    <div class="panel">
+                        <h2>Payload Data Aktif</h2>
+                        <pre class="json" id="json-viewer">Memuat data…</pre>
+                    </div>
+                </div>
+            </section>
+            <section class="page" id="page-team">
+                <div class="stack">
+                    <div class="panel">
+                        <h2>Identitas Kelompok & Informasi Proyek <span class="pill safe">KELAS IF-B</span></h2>
+                        <p class="sub"><b>Mata Kuliah:</b> Global Positioning System • <b>Judul Proyek:</b> LandGuard: Sistem Peringatan Dini dan Penentuan Jalur Evakuasi Darurat Bencana Longsor</p>
+                        <div class="team-grid">
+                            <div class="member-card">
+                                <div class="member-avatar">01</div>
+                                <div>
+                                    <b>Grahito Ardianto Purnomo</b>
+                                    <small>NIM: 123240001 • Informatika</small>
+                                </div>
+                            </div>
+                            <div class="member-card">
+                                <div class="member-avatar">02</div>
+                                <div>
+                                    <b>Fahri Hidayatullah</b>
+                                    <small>NIM: 123240002 • Informatika</small>
+                                </div>
+                            </div>
+                            <div class="member-card">
+                                <div class="member-avatar">03</div>
+                                <div>
+                                    <b>Krocasadigandra Arzaq Kubro Muhammad</b>
+                                    <small>NIM: 123240015 • Informatika</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="split">
+                        <div class="panel">
+                            <h2>1. Latar Belakang</h2>
+                            <div class="about-prose">
+                                <p>Indonesia merupakan wilayah yang didominasi oleh topografi perbukitan dan pegunungan, sehingga memiliki tingkat kerentanan yang sangat tinggi terhadap bencana tanah longsor terutama saat musim hujan. Berdasarkan kondisi di lapangan, masyarakat luas dan pengendara seringkali kesulitan mengetahui secara pasti titik-titik daerah yang berpotensi mengalami longsor karena informasi mitigasi yang tersedia masih bersifat statis.</p>
+                                <p>Ketika bencana tersebut benar-benar terjadi, jalur utama transportasi sering kali lumpuh total dan memicu kepanikan warga akibat minimnya informasi mengenai kondisi jalur alternatif yang aman. Selain itu, aplikasi navigasi konvensional saat ini umumnya hanya mencari rute berdasarkan jarak atau kecepatan tercepat tanpa memperhitungkan faktor risiko lingkungan dan kondisi kontur tanah yang labil.</p>
+                                <p>Untuk mengatasi permasalahan tersebut, dibutuhkan sebuah solusi terintegrasi yang memadukan analisis <b>Geospatial Intelligence</b> guna memetakan zona kerawanan bencana dan titik risiko secara akurat, serta memanfaatkan teknologi <b>Location-Based Service</b> guna mendeteksi posisi pengguna secara <i>real-time</i> dan memberikan peringatan dini secara otomatis.</p>
+                                <p>Melalui pengembangan aplikasi ini, diharapkan masyarakat dapat memperoleh informasi mitigasi dan navigasi darurat yang cepat serta tepat sasaran sehingga mampu meminimalisasi risiko korban jiwa dan kerugian material saat terjadi bencana tanah longsor di lapangan.</p>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>2. Tujuan</h2>
+                            <div class="about-list">
+                                <div class="about-list-item"><b>1. Pemetaan Spasial Kerawanan</b>Membangun sistem pemetaan berbasis spasial untuk memvisualisasikan daerah-daerah yang memiliki tingkat kerawanan tinggi terhadap bencana tanah longsor.</div>
+                                <div class="about-list-item"><b>2. Layanan Berbasis Lokasi (LBS)</b>Menyediakan layanan berbasis lokasi (<i>Location-Based Service</i>) untuk mendeteksi posisi pengguna secara <i>real-time</i> dan memberikan peringatan dini (<i>warning</i>) ketika mendekati zona berbahaya.</div>
+                                <div class="about-list-item"><b>3. Navigasi Cerdas & Jalur Evakuasi</b>Mengembangkan fitur navigasi cerdas yang mampu merekomendasikan rute alternatif dan jalur evakuasi teraman guna menghindari titik-titik longsor.</div>
+                                <div class="about-list-item"><b>4. Analisis Spasial Mitigasi</b>Menerapkan analisis spasial untuk mengevaluasi persebaran risiko tanah longsor guna mendukung mitigasi bencana yang lebih efektif.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h2>3. Fitur Utama</h2>
+                        <div class="cards">
+                            <div class="risk-card">
+                                <h3>1) Peta Titik Longsor & Laporan Pengguna</h3>
+                                <p>Menyediakan peta interaktif yang memuat titik-titik kejadian longsor berdasarkan data historis maupun laporan langsung dari lapangan.</p>
+                            </div>
+                            <div class="risk-card">
+                                <h3>2) Visualisasi Daerah Rawan Longsor (GeoInt)</h3>
+                                <p>Menampilkan pemetaan zona merah atau area berpotensi longsor berdasarkan karakteristik geografis dan kontur tanah.</p>
+                            </div>
+                            <div class="risk-card">
+                                <h3>3) Sistem Peringatan Dini (Geofencing / LBS)</h3>
+                                <p>Mengirimkan notifikasi peringatan otomatis kepada pengguna secara <i>real-time</i> jika mereka mendatangi atau memasuki area zona berbahaya longsor.</p>
+                            </div>
+                            <div class="risk-card">
+                                <h3>4) Rekomendasi Rute Alternatif & Evakuasi</h3>
+                                <p>Menyediakan rekomendasi jalur perjalanan alternatif yang aman dengan menghindari titik-titik longsor secara otomatis (<i>routing</i> dinamis).</p>
+                            </div>
+                            <div class="risk-card">
+                                <h3>5) Analisis Persebaran Risiko</h3>
+                                <p>Melakukan analisis spasial terhadap pola persebaran wilayah berisiko tinggi untuk mendukung mitigasi bencana.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <nav class="mobile-nav"><button class="active" data-page="dashboard"
+            onclick="showPage('dashboard')">▦<span>Dashboard</span></button><button data-page="geoint"
+            onclick="showPage('geoint')">⌁<span>GeoInt</span></button><button data-page="evac"
+            onclick="showPage('evac')">➜<span>Rute</span></button><button data-page="reports"
+            onclick="showPage('reports')">⚑<span>Laporan</span></button><button data-page="integration"
+            onclick="showPage('integration')">⚙<span>Data</span></button><button data-page="team"
+            onclick="showPage('team')">👥<span>Kelompok</span></button></nav>
+    <div class="modal" id="picker-modal">
+        <div class="modal-box">
+            <div class="modal-head"><b>Pilih Lokasi Kejadian</b><button class="btn"
+                    onclick="closePicker()">Tutup</button></div>
+            <p class="sub">Klik pada peta untuk memilih koordinat titik laporan.</p>
+            <div id="picker-map"></div>
+            <div class="toolbar" style="justify-content:space-between;margin-top:12px"><span class="hint"
+                    id="picker-readout">Belum memilih titik</span><button class="btn primary"
+                    onclick="confirmPicker()">Gunakan Titik Ini</button></div>
+        </div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        'use strict';
+        const PROVINCES = [
+            { code: '11', name: 'Aceh', center: [4.6951, 96.7494], zoom: 8, bounds: [2.0, 6.0, 95.0, 98.3] },
+            { code: '12', name: 'Sumatera Utara', center: [2.1154, 99.5451], zoom: 8, bounds: [0.5, 4.3, 97.0, 100.6] },
+            { code: '13', name: 'Sumatera Barat', center: [-0.7399, 100.8000], zoom: 8, bounds: [-3.5, 0.9, 98.5, 101.9] },
+            { code: '14', name: 'Riau', center: [0.2933, 101.7068], zoom: 8, bounds: [-1.1, 2.5, 100.0, 103.9] },
+            { code: '15', name: 'Jambi', center: [-1.6101, 103.6131], zoom: 8, bounds: [-2.8, -0.7, 101.1, 104.9] },
+            { code: '16', name: 'Sumatera Selatan', center: [-3.3194, 103.9144], zoom: 8, bounds: [-5.0, -1.6, 102.0, 106.2] },
+            { code: '17', name: 'Bengkulu', center: [-3.7928, 102.2608], zoom: 8, bounds: [-5.5, -2.5, 101.0, 103.8] },
+            { code: '18', name: 'Lampung', center: [-4.5586, 105.4068], zoom: 8, bounds: [-6.2, -3.7, 103.5, 106.0] },
+            { code: '19', name: 'Kepulauan Bangka Belitung', center: [-2.7411, 106.4406], zoom: 8, bounds: [-3.5, -1.4, 105.0, 108.9] },
+            { code: '21', name: 'Kepulauan Riau', center: [3.9457, 108.1429], zoom: 7, bounds: [-1.2, 4.8, 103.3, 109.2] },
+            { code: '31', name: 'DKI Jakarta', center: [-6.2088, 106.8456], zoom: 11, bounds: [-6.4, -5.9, 106.6, 107.0] },
+            { code: '32', name: 'Jawa Barat', center: [-6.9175, 107.6191], zoom: 9, bounds: [-7.85, -5.9, 106.3, 108.9] },
+            { code: '33', name: 'Jawa Tengah', center: [-7.1510, 110.1403], zoom: 9, bounds: [-8.2, -6.3, 108.5, 111.7] },
+            { code: '34', name: 'D.I. Yogyakarta', center: [-7.7956, 110.3695], zoom: 10, bounds: [-8.25, -7.5, 110.0, 110.9] },
+            { code: '35', name: 'Jawa Timur', center: [-7.5361, 112.2384], zoom: 8, bounds: [-8.8, -6.7, 110.9, 114.6] },
+            { code: '36', name: 'Banten', center: [-6.4058, 106.0640], zoom: 9, bounds: [-7.1, -5.8, 105.0, 106.8] },
+            { code: '51', name: 'Bali', center: [-8.4095, 115.1889], zoom: 9, bounds: [-8.9, -8.0, 114.4, 115.8] },
+            { code: '52', name: 'Nusa Tenggara Barat', center: [-8.6529, 117.3616], zoom: 8, bounds: [-9.2, -8.0, 115.7, 119.3] },
+            { code: '53', name: 'Nusa Tenggara Timur', center: [-8.6574, 121.0794], zoom: 7, bounds: [-11.1, -7.8, 118.8, 125.2] },
+            { code: '61', name: 'Kalimantan Barat', center: [-0.2788, 111.4753], zoom: 7, bounds: [-3.1, 2.1, 108.5, 114.2] },
+            { code: '62', name: 'Kalimantan Tengah', center: [-1.6815, 113.3824], zoom: 7, bounds: [-3.6, 0.9, 110.7, 115.9] },
+            { code: '63', name: 'Kalimantan Selatan', center: [-3.0926, 115.2838], zoom: 8, bounds: [-4.3, -1.2, 114.3, 116.6] },
+            { code: '64', name: 'Kalimantan Timur', center: [0.5387, 116.4194], zoom: 7, bounds: [-2.3, 2.5, 115.2, 119.1] },
+            { code: '65', name: 'Kalimantan Utara', center: [3.0731, 116.0414], zoom: 7, bounds: [1.1, 4.4, 114.5, 118.0] },
+            { code: '71', name: 'Sulawesi Utara', center: [1.4748, 124.8421], zoom: 8, bounds: [0.2, 4.7, 123.1, 127.2] },
+            { code: '72', name: 'Sulawesi Tengah', center: [-1.4300, 121.4456], zoom: 7, bounds: [-3.6, 1.4, 119.3, 124.4] },
+            { code: '73', name: 'Sulawesi Selatan', center: [-3.6688, 119.9740], zoom: 8, bounds: [-7.8, -1.8, 117.0, 122.3] },
+            { code: '74', name: 'Sulawesi Tenggara', center: [-4.1449, 122.1746], zoom: 8, bounds: [-6.2, -2.7, 120.7, 124.6] },
+            { code: '75', name: 'Gorontalo', center: [0.6999, 122.4467], zoom: 9, bounds: [0.2, 1.1, 121.1, 123.6] },
+            { code: '76', name: 'Sulawesi Barat', center: [-2.8441, 119.2321], zoom: 8, bounds: [-3.6, -1.9, 118.7, 119.8] },
+            { code: '81', name: 'Maluku', center: [-3.2385, 130.1453], zoom: 7, bounds: [-8.4, -2.3, 125.5, 135.0] },
+            { code: '82', name: 'Maluku Utara', center: [1.5710, 127.8088], zoom: 8, bounds: [-2.5, 2.7, 124.2, 129.6] },
+            { code: '91', name: 'Papua', center: [-2.5337, 140.7181], zoom: 7, bounds: [-4.5, -1.3, 136.0, 141.1] },
+            { code: '92', name: 'Papua Barat', center: [-1.3361, 133.1747], zoom: 8, bounds: [-4.2, 0.2, 130.8, 135.2] },
+            { code: '93', name: 'Papua Selatan', center: [-6.5, 139.5], zoom: 7, bounds: [-9.2, -4.5, 137.0, 141.1] },
+            { code: '94', name: 'Papua Tengah', center: [-3.8, 136.2], zoom: 7, bounds: [-5.2, -2.5, 134.5, 138.8] },
+            { code: '95', name: 'Papua Pegunungan', center: [-4.1, 138.9], zoom: 8, bounds: [-5.2, -3.1, 137.5, 141.1] },
+            { code: '96', name: 'Papua Barat Daya', center: [-0.8762, 131.2558], zoom: 8, bounds: [-2.8, 0.5, 129.2, 133.5] }
+        ];
+        const DATA = { DIY: { label: 'D.I. Yogyakarta', center: [-7.7956, 110.3695], shelters: [{ name: 'Posko BPBD Kulon Progo (Sidoharjo)', lat: -7.6810, lng: 110.1720 }, { name: 'Posko Lapangan Imogiri Bantul', lat: -7.9120, lng: 110.3820 }, { name: 'Titik Kumpul Aman Prambanan', lat: -7.7580, lng: 110.4910 }], incidents: [{ id: 'DEMO-DIY-01', lokasi: 'Perbukitan Menoreh, Samigaluh (Kulon Progo)', lat: -7.6485, lng: 110.1452, radius: 480, level: 'TINGGI', slope: 41, rain: 92, status: 'Perlu verifikasi', waktu: 'Data contoh', pelapor: 'Dataset demo' }, { id: 'DEMO-DIY-02', lokasi: 'Jalur Imogiri - Dlingo Km 6 (Bantul)', lat: -7.9254, lng: 110.4128, radius: 400, level: 'TINGGI', slope: 36, rain: 84, status: 'Perlu verifikasi', waktu: 'Data contoh', pelapor: 'Dataset demo' }, { id: 'DEMO-DIY-03', lokasi: 'Tebing Sambirejo - Prambanan (Sleman)', lat: -7.7812, lng: 110.5045, radius: 320, level: 'SEDANG', slope: 29, rain: 64, status: 'Perlu verifikasi', waktu: 'Data contoh', pelapor: 'Dataset demo' }, { id: 'DEMO-DIY-04', lokasi: 'Tikungan Hargodumilah - Patuk (Gunungkidul)', lat: -7.8481, lng: 110.4856, radius: 350, level: 'SEDANG', slope: 31, rain: 70, status: 'Perlu verifikasi', waktu: 'Data contoh', pelapor: 'Dataset demo' }, { id: 'DEMO-DIY-05', lokasi: 'Perbukitan Nglanggeran - Patuk (Gunungkidul)', lat: -7.8415, lng: 110.5410, radius: 240, level: 'RINGAN', slope: 18, rain: 44, status: 'Kewaspadaan ringan', waktu: 'Data contoh', pelapor: 'Dataset demo' }] }, GLOBAL: { label: 'Contoh Nasional (beberapa lokasi)', center: [-7.35, 109.9], shelters: [{ name: 'Posko Utama Banjarnegara (contoh)', lat: -7.398, lng: 109.695 }, { name: 'Posko Evakuasi Cianjur (contoh)', lat: -6.822, lng: 107.142 }, { name: 'Posko BPBD DIY (contoh)', lat: -7.7956, lng: 110.3695 }], incidents: [{ id: 'DEMO-ID-01', lokasi: 'Dieng - Karangkobar (Banjarnegara)', lat: -7.265, lng: 109.782, radius: 520, level: 'TINGGI', slope: 44, rain: 98, status: 'Perlu verifikasi', waktu: 'Data contoh', pelapor: 'Dataset demo' }, { id: 'DEMO-ID-02', lokasi: 'Puncak - Cugenang (Cianjur)', lat: -6.789, lng: 107.065, radius: 450, level: 'TINGGI', slope: 39, rain: 88, status: 'Perlu verifikasi', waktu: 'Data contoh', pelapor: 'Dataset demo' }, { id: 'DEMO-ID-03', lokasi: 'Jalur Payung - Pujon (Batu)', lat: -7.854, lng: 112.482, radius: 340, level: 'SEDANG', slope: 30, rain: 67, status: 'Perlu verifikasi', waktu: 'Data contoh', pelapor: 'Dataset demo' }] } };
+        const SUPABASE_URL = 'https://jukuznuvwodpdciiimtn.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_QiUAxXAg-IuUqBLZ5GT5CQ_sFICBn5R';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let scope = '34', dbZones = [], dbShelters = [], usingDbGeoData = false, incidents = [], shelters = [], reports = [], userLocation = null, isCustomLocation = false, customGpsMode = false, evacMap = null, evacLayers = [], hazardLayers = [], userMarker = null, showHazard = true, pickerMap = null, pickerMarker = null, picked = null, watchId = null;
+        const map = L.map('main-map').setView(DATA.DIY.center, 10); const road = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+        map.on('click', e => {
+            if (!customGpsMode) return;
+            setCustomUserLocation(e.latlng.lat, e.latlng.lng);
+        });
+
+        function toggleCustomGpsMode(forceState) {
+            customGpsMode = typeof forceState === 'boolean' ? forceState : !customGpsMode;
+            const btn = document.getElementById('custom-gps-btn');
+            const banner = document.getElementById('custom-gps-banner');
+            const mapEl = document.getElementById('main-map');
+            if (btn) {
+                btn.classList.toggle('gps-custom-on', customGpsMode);
+                btn.textContent = customGpsMode ? '⌖ Klik Peta...' : '⌖ Custom Lokasi GPS';
+            }
+            if (banner) banner.classList.toggle('show', customGpsMode);
+            if (mapEl) mapEl.style.cursor = customGpsMode ? 'crosshair' : '';
+            if (customGpsMode) showPage('dashboard');
+        }
+
+        function setCustomUserLocation(lat, lng) {
+            if (watchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            isCustomLocation = true;
+            userLocation = { lat: Number(lat), lng: Number(lng), accuracy: 10, isCustom: true };
+            renderMap();
+            populateShelters();
+            checkGeofence();
+            toggleCustomGpsMode(false);
+        }
+        function getProvinceByCode(code) { return PROVINCES.find(p => p.code === code) || null }
+        function getScopeLabel(code) {
+            if (code === 'GLOBAL') return 'Nasional (Semua Provinsi)';
+            return getProvinceByCode(code)?.name || 'D.I. Yogyakarta';
+        }
+        function detectProvinceFromCoords(lat, lng) {
+            const matched = PROVINCES.filter(p => {
+                const [minLat, maxLat, minLng, maxLng] = p.bounds;
+                return lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
+            });
+            if (!matched.length) return null;
+            matched.sort((a, b) => ((a.bounds[1] - a.bounds[0]) * (a.bounds[3] - a.bounds[2])) - ((b.bounds[1] - b.bounds[0]) * (b.bounds[3] - b.bounds[2])));
+            return matched[0].code;
+        }
+        function syncRegionSelectAndLabel() {
+            const sel = document.getElementById('region');
+            const lbl = document.getElementById('region-label');
+            if (lbl) lbl.textContent = getScopeLabel(scope);
+            if (sel) {
+                if (![...sel.options].some(o => o.value === scope)) {
+                    const o = document.createElement('option');
+                    o.value = scope;
+                    o.textContent = getScopeLabel(scope);
+                    sel.append(o);
+                }
+                sel.value = scope;
+            }
+        }
+        function renderRegionOptions(filterText = '') {
+            const listEl = document.getElementById('region-options');
+            if (!listEl) return;
+            const q = String(filterText || '').trim().toLowerCase();
+            listEl.replaceChildren();
+
+            const allItems = [
+                { code: 'GLOBAL', name: 'Nasional (Semua Provinsi)' },
+                ...PROVINCES.map(p => ({ code: p.code, name: p.name }))
+            ].filter(item => !q || item.name.toLowerCase().includes(q) || item.code.includes(q));
+
+            if (!allItems.length) {
+                const empty = document.createElement('div');
+                empty.className = 'region-empty';
+                empty.textContent = 'Provinsi tidak ditemukan';
+                listEl.append(empty);
+                return;
+            }
+
+            allItems.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'region-opt' + (item.code === scope ? ' active' : '');
+                btn.textContent = item.name;
+                btn.onclick = () => {
+                    selectRegionOption(item.code);
+                    closeRegionDropdown();
+                };
+                listEl.append(btn);
+            });
+        }
+        function toggleRegionDropdown() {
+            const dd = document.getElementById('region-dropdown');
+            if (!dd) return;
+            const willOpen = !dd.classList.contains('open');
+            dd.classList.toggle('open', willOpen);
+            if (willOpen) {
+                const inp = document.getElementById('region-search');
+                if (inp) {
+                    inp.value = '';
+                    inp.focus();
+                }
+                renderRegionOptions('');
+            }
+        }
+        function closeRegionDropdown() {
+            const dd = document.getElementById('region-dropdown');
+            if (dd) dd.classList.remove('open');
+        }
+        function selectRegionOption(code) {
+            scope = code;
+            syncRegionSelectAndLabel();
+            changeRegionScope(code);
+        }
+        document.addEventListener('click', e => {
+            const picker = document.getElementById('region-picker');
+            if (picker && !picker.contains(e.target)) closeRegionDropdown();
+            const spicker = document.getElementById('shelter-picker');
+            if (spicker && !spicker.contains(e.target)) closeShelterDropdown();
+        });
+        function syncHazardButton() {
+            const btn = document.getElementById('zone-toggle-btn');
+            if (!btn) return;
+            btn.textContent = showHazard ? 'ON' : 'OFF';
+            btn.classList.toggle('zone-on', showHazard);
+            btn.classList.toggle('zone-off', !showHazard);
+        }
+        async function detectInitialGpsRegion() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(pos => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                if (isCustomLocation) return; userLocation = { lat, lng, accuracy: pos.coords.accuracy, isCustom: false };
+                const detectedCode = detectProvinceFromCoords(lat, lng);
+                if (detectedCode && detectedCode !== scope) {
+                    scope = detectedCode;
+                    syncRegionSelectAndLabel();
+                    renderRegionOptions(document.getElementById('region-search')?.value || '');
+                    applyScopeData();
+                }
+                const prov = getProvinceByCode(scope);
+                if (prov) map.setView(prov.center, prov.zoom);
+                renderAll();
+                checkGeofence();
+                startGpsMonitoring();
+            }, () => { }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+        }
+        async function loadGeoDataFromDB() {
+            try {
+                const [zonesRes, sheltersRes] = await Promise.all([
+                    sb.from('landslide_zones').select('*').order('id', { ascending: true }),
+                    sb.from('evacuation_shelters').select('*').order('id', { ascending: true })
+                ]);
+                if (zonesRes.error) throw zonesRes.error;
+                if (sheltersRes.error) throw sheltersRes.error;
+
+                if ((zonesRes.data && zonesRes.data.length > 0) || (sheltersRes.data && sheltersRes.data.length > 0)) {
+                    dbZones = (zonesRes.data || []).map(z => ({
+                        id: z.id,
+                        kode_provinsi: z.kode_provinsi,
+                        provinsi: z.provinsi,
+                        kabupaten_kota: z.kabupaten_kota,
+                        lokasi: `${z.lokasi} (${z.kabupaten_kota})`,
+                        lat: Number(z.lat),
+                        lng: Number(z.lng),
+                        radius: Number(z.radius_m || 350),
+                        level: String(z.level || 'SEDANG').toUpperCase(),
+                        slope: Number(z.slope_deg || 0),
+                        rain: Number(z.rain_mm || 0),
+                        status: z.status || 'Terdaftar di database',
+                        waktu: z.waktu_kejadian || 'Referensi GeoInt',
+                        pelapor: z.sumber_data || 'Database Supabase',
+                        is_verified: Boolean(z.is_verified)
+                    }));
+                    dbShelters = (sheltersRes.data || []).map(s => ({
+                        id: s.id,
+                        kode_provinsi: s.kode_provinsi,
+                        provinsi: s.provinsi,
+                        kabupaten_kota: s.kabupaten_kota,
+                        name: s.nama_posko,
+                        lat: Number(s.lat),
+                        lng: Number(s.lng),
+                        kapasitas: s.kapasitas,
+                        status_posko: s.status_posko || 'Aktif'
+                    }));
+                    usingDbGeoData = true;
+                    applyScopeData();
+                    renderAll();
+                }
+            } catch (e) {
+                console.error('Gagal memuat data zona & posko dari Supabase:', e.message);
+            }
+        }
+        async function loadReportsFromDB() {
+            try {
+                const { data, error } = await sb
+                    .from('laporan_warga')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+                reports = (data || []).map(item => ({
+                    ...item,
+                    createdAt: item.created_at ? new Date(item.created_at).toLocaleString('id-ID') : '-'
+                }));
+                renderAll();
+            } catch (e) {
+                console.error('Gagal memuat laporan dari Supabase:', e.message);
+            }
+        }
+        function showPage(name) { document.querySelectorAll('.page').forEach(x => x.classList.remove('active')); document.getElementById('page-' + name).classList.add('active'); document.querySelectorAll('[data-page]').forEach(x => x.classList.toggle('active', x.dataset.page === name)); document.getElementById('page-title').textContent = ({ dashboard: 'Dashboard Pemantauan Longsor', geoint: 'Analisis Spasial GeoInt', evac: 'Rekomendasi Jalur Evakuasi', reports: 'Laporan Kejadian Warga', integration: 'Integrasi & Pemeriksaan Data', team: 'Identitas Kelompok & Profil Proyek' })[name]; document.getElementById('page-desc').textContent = ({ dashboard: 'Peta kejadian, zona kewaspadaan, dan lokasi pengguna', geoint: 'Skoring parameter lereng dan curah hujan untuk demonstrasi', evac: 'Permintaan rute jalan dan pemeriksaan kedekatan titik bahaya', reports: 'Laporan warga terhubung langsung ke database Supabase', integration: 'Konfigurasi endpoint dan transparansi sumber data', team: 'Informasi anggota kelompok, latar belakang, tujuan, dan fitur utama LandGuard' })[name]; if (name === 'dashboard') setTimeout(() => map.invalidateSize(), 100); if (name === 'evac') { populateShelters(); if (evacMap) setTimeout(() => evacMap.invalidateSize(), 100); } }
+        function applyScopeData() {
+            if (usingDbGeoData) {
+                if (scope === 'GLOBAL') {
+                    incidents = [...dbZones];
+                    shelters = [...dbShelters];
+                } else {
+                    incidents = dbZones.filter(z => String(z.kode_provinsi) === String(scope));
+                    shelters = dbShelters.filter(s => String(s.kode_provinsi) === String(scope));
+                }
+            } else {
+                if (scope === 'GLOBAL') {
+                    incidents = structuredClone(DATA.GLOBAL.incidents);
+                    shelters = structuredClone(DATA.GLOBAL.shelters);
+                } else if (scope === '34') {
+                    incidents = structuredClone(DATA.DIY.incidents);
+                    shelters = structuredClone(DATA.DIY.shelters);
+                } else {
+                    incidents = [];
+                    shelters = [];
+                }
+            }
+        }
+        function changeRegionScope(v) {
+            scope = v;
+            userManuallyPickedShelter = false;
+            syncRegionSelectAndLabel();
+            renderRegionOptions(document.getElementById('region-search')?.value || '');
+            applyScopeData();
+            if (v === 'GLOBAL') {
+                map.setView([-2.5, 113.5], 5);
+            } else {
+                const prov = getProvinceByCode(v);
+                if (prov) map.setView(prov.center, prov.zoom);
+            }
+            renderAll();
+        }
+        function renderAll() { syncHazardButton(); renderMap(); renderTimeline(); renderGeoInt(); renderReports(); renderMetrics(); renderJSON(); populateShelters() }
+        function renderMap() { hazardLayers.forEach(l => map.removeLayer(l)); hazardLayers = []; incidents.forEach(i => { if (!showHazard) return; const color = i.level === 'TINGGI' ? '#c84b31' : i.level === 'RINGAN' ? '#0d9488' : '#bd741c'; const c = L.circle([i.lat, i.lng], { radius: i.radius, color, fillColor: color, fillOpacity: .18, weight: 2 }).addTo(map); c.bindPopup(`<b>${escapeHtml(i.lokasi)}</b><br>Level: ${i.level}<br>Buffer: ${i.radius} m<br><small>${escapeHtml(i.id)} • ${escapeHtml(i.waktu)}</small>`); const m = L.circleMarker([i.lat, i.lng], { radius: 7, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).addTo(map); m.bindPopup(`<b>${escapeHtml(i.lokasi)}</b><br>${i.level}`); hazardLayers.push(c, m) }); shelters.forEach(s => { const m = L.marker([s.lat, s.lng]).addTo(map); m.bindPopup(`<b>Posko Evakuasi</b><br>${escapeHtml(s.name)}${s.kapasitas ? '<br><small>Kapasitas: ' + s.kapasitas + ' jiwa • ' + escapeHtml(s.status_posko || 'Aktif') + '</small>' : ''}`); hazardLayers.push(m) }); const paperIcon = L.divIcon({
+                className: '',
+                html: '<div class="paper-pin" title="Laporan Warga"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>',
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+            reports.forEach(r => {
+                const m = L.marker([r.lat, r.lng], { icon: paperIcon }).addTo(map);
+                m.bindPopup(`<b>Laporan warga (Supabase)</b><br>${escapeHtml(r.lokasi)}<br><small>Tingkat: ${escapeHtml(r.level || '-')} • ${escapeHtml(r.createdAt)}</small><br>${escapeHtml(r.deskripsi || '')}`);
+                hazardLayers.push(m);
+            }); if (userLocation) {
+                if (userMarker) map.removeLayer(userMarker);
+                const locLabel = userLocation.isCustom ? 'Lokasi Custom GPS Anda' : 'Lokasi perangkat Anda';
+                userMarker = L.circleMarker([userLocation.lat, userLocation.lng], {
+                    radius: 9,
+                    color: '#fff',
+                    weight: 3,
+                    fillColor: '#2563eb',
+                    fillOpacity: 1
+                }).addTo(map).bindPopup(`<b>${locLabel}</b><br><small>${userLocation.lat.toFixed(5)}, ${userLocation.lng.toFixed(5)}</small>`);
+                if (userLocation.isCustom) userMarker.openPopup();
+            } }
+        function renderTimeline() { const el = document.getElementById('incident-list'); el.replaceChildren(); incidents.forEach(i => { const d = document.createElement('div'); d.className = 'item ' + (i.level === 'TINGGI' ? 'high' : i.level === 'RINGAN' ? 'low' : ''); const b = document.createElement('b'); b.textContent = i.lokasi; const s = document.createElement('small'); s.textContent = `${i.id} • ${i.lat.toFixed(4)}, ${i.lng.toFixed(4)} • ${i.waktu}`; const p = document.createElement('span'); p.className = 'pill ' + (i.level === 'TINGGI' ? 'high' : i.level === 'RINGAN' ? 'low' : ''); p.textContent = i.level; d.append(b, s, p); d.onclick = () => { map.setView([i.lat, i.lng], 14); showPage('dashboard') }; el.append(d) }) }
+        function scoreRisk(i) { const slope = Math.min(50, Math.max(0, (i.slope / 45) * 50)); const rain = Math.min(50, Math.max(0, (i.rain / 100) * 50)); return Math.round(slope + rain) }
+        function renderGeoInt() { const el = document.getElementById('geoint-cards'); el.replaceChildren(); incidents.forEach(i => { const score = scoreRisk(i), level = score >= 75 ? 'TINGGI' : score >= 50 ? 'SEDANG' : 'RINGAN'; const card = document.createElement('article'); card.className = 'risk-card'; const h = document.createElement('h3'); h.textContent = i.lokasi; const n = document.createElement('div'); n.className = 'risk-score'; n.textContent = score + '/100'; n.style.color = level === 'TINGGI' ? 'var(--red)' : level === 'SEDANG' ? 'var(--amber)' : '#0f766e'; const pill = document.createElement('span'); pill.className = 'pill ' + (level === 'TINGGI' ? 'high' : level === 'RINGAN' ? 'low' : ''); pill.textContent = 'Skor demo: ' + level; const bar = document.createElement('div'); bar.className = 'bar'; const fill = document.createElement('i'); fill.style.width = score + '%'; fill.style.background = level === 'TINGGI' ? 'var(--red)' : level === 'SEDANG' ? 'var(--amber)' : '#0d9488'; bar.append(fill); const p = document.createElement('p'); p.textContent = `Lereng ${i.slope}° • Hujan ${i.rain} mm/hari • Buffer data ${i.radius} m. Label sumber: ${i.level}.`; card.append(h, pill, n, bar, p); el.append(card) }) }
+        function renderReports() { const el = document.getElementById('citizen-reports'); el.replaceChildren(); document.getElementById('report-count').textContent = reports.length; document.getElementById('metric-reports').textContent = reports.length; if (!reports.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'Belum ada laporan tersimpan di database Supabase.'; el.append(d); return } reports.forEach(r => { const d = document.createElement('div'); d.className = 'item ' + (r.level === 'TINGGI' ? 'high' : r.level === 'RINGAN' ? 'low' : ''); const b = document.createElement('b'); b.textContent = r.lokasi + ' — ' + r.level; const s = document.createElement('small'); s.textContent = `${r.lat.toFixed(5)}, ${r.lng.toFixed(5)} • ${r.createdAt} • Pelapor: ${r.nama}`; const desc = document.createElement('small'); desc.textContent = r.deskripsi; d.append(b, s, desc); el.append(d) }) }
+        function renderMetrics() {
+            document.getElementById('metric-incidents').textContent = incidents.length;
+            document.getElementById('metric-high').textContent = incidents.filter(x => x.level === 'TINGGI').length;
+            document.getElementById('metric-shelters').textContent = shelters.length;
+            const badge = document.getElementById('region-status');
+            if (usingDbGeoData) {
+                badge.textContent = 'SUPABASE DB';
+                badge.className = 'pill safe';
+                document.getElementById('map-source').textContent = 'Peta OpenStreetMap • Data zona & posko dari Supabase';
+            } else {
+                badge.textContent = 'DATA CONTOH';
+                badge.className = 'pill';
+                document.getElementById('map-source').textContent = 'Peta OpenStreetMap • Dataset contoh lokal';
+            }
+        }
+        function renderJSON() { document.getElementById('json-viewer').textContent = JSON.stringify({ source: usingDbGeoData ? 'SUPABASE_POSTGRESQL' : 'DATASET_DEMO_LOCAL', region: scope, generated_at: new Date().toISOString(), is_official_feed: false, incidents, shelters, supabase_citizen_reports: reports }, null, 2) }
+        function escapeHtml(v) { return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+        function toggleHazards() { showHazard = !showHazard; syncHazardButton(); renderMap() }
+        function getSelectedOrigin() {
+            const origSel = document.getElementById('route-origin');
+            const origVal = origSel ? origSel.value : 'gps';
+            if (origVal === 'gps') {
+                if (userLocation) return { lat: userLocation.lat, lng: userLocation.lng, name: userLocation.isCustom ? 'Lokasi Custom GPS' : 'Lokasi GPS Saya' };
+                if (incidents[0]) return { lat: incidents[0].lat, lng: incidents[0].lng, name: incidents[0].lokasi };
+                return null;
+            }
+            const chosen = incidents[Number(origVal)];
+            if (chosen) return { lat: chosen.lat, lng: chosen.lng, name: chosen.lokasi };
+            if (userLocation) return { lat: userLocation.lat, lng: userLocation.lng, name: 'Lokasi GPS Saya' };
+            return null;
+        }
+
+        function formatDistanceLabel(meters) {
+            if (!Number.isFinite(meters)) return '';
+            return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
+        }
+
+        function toggleShelterDropdown() {
+            const dd = document.getElementById('shelter-dropdown');
+            const trig = document.getElementById('shelter-trigger');
+            if (!dd) return;
+            const willOpen = !dd.classList.contains('open');
+            dd.classList.toggle('open', willOpen);
+            if (trig) trig.classList.toggle('open', willOpen);
+        }
+
+        function closeShelterDropdown() {
+            const dd = document.getElementById('shelter-dropdown');
+            const trig = document.getElementById('shelter-trigger');
+            if (dd) dd.classList.remove('open');
+            if (trig) trig.classList.remove('open');
+        }
+
+        function syncShelterTriggerUI(ranked, selectedVal, hasOrigin) {
+            const nameEl = document.getElementById('shelter-selected-name');
+            const distEl = document.getElementById('shelter-selected-dist');
+            if (!nameEl || !distEl) return;
+
+            if (!ranked.length) {
+                nameEl.textContent = 'Belum ada data posko';
+                distEl.style.display = 'none';
+                return;
+            }
+
+            const chosenIdx = ranked.findIndex(r => String(r.idx) === String(selectedVal));
+            const activeRank = chosenIdx >= 0 ? chosenIdx : 0;
+            const activeItem = ranked[activeRank];
+
+            nameEl.textContent = activeItem.s.name;
+            if (hasOrigin && Number.isFinite(activeItem.distMeters)) {
+                const isNearest = activeRank === 0;
+                distEl.textContent = `±${formatDistanceLabel(activeItem.distMeters)}${isNearest ? ' • Terdekat' : ''}`;
+                distEl.className = 'shelter-dist-badge' + (isNearest ? ' nearest' : '');
+                distEl.style.display = 'inline-block';
+            } else {
+                distEl.style.display = 'none';
+            }
+        }
+
+        let userManuallyPickedShelter = false;
+
+        function updateShelterSort(forceNearest = false) {
+            const sel = document.getElementById('route-dest');
+            const dd = document.getElementById('shelter-dropdown');
+            if (!sel) return;
+            if (forceNearest) userManuallyPickedShelter = false;
+            const old = sel.value;
+            const origin = getSelectedOrigin();
+
+            const ranked = shelters.map((s, idx) => {
+                const distMeters = origin ? haversine(origin, s) : Infinity;
+                return { s, idx, distMeters };
+            });
+
+            if (origin) {
+                ranked.sort((a, b) => a.distMeters - b.distMeters);
+            }
+
+            sel.replaceChildren();
+            ranked.forEach((item) => {
+                const o = document.createElement('option');
+                o.value = String(item.idx);
+                o.textContent = item.s.name;
+                sel.append(o);
+            });
+
+            if (!forceNearest && userManuallyPickedShelter && old && [...sel.options].some(o => o.value === old)) {
+                sel.value = old;
+            } else if (sel.options.length > 0) {
+                sel.selectedIndex = 0; // Always default to the nearest shelter
+            }
+
+            const currentVal = sel.value;
+            syncShelterTriggerUI(ranked, currentVal, Boolean(origin));
+
+            if (dd) {
+                dd.replaceChildren();
+                if (!ranked.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'region-empty';
+                    empty.textContent = 'Belum ada posko pada wilayah ini';
+                    dd.append(empty);
+                    return;
+                }
+                ranked.forEach((item, rankIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isSelected = String(item.idx) === String(currentVal);
+                    btn.className = 'shelter-opt' + (isSelected ? ' active' : '');
+
+                    const leftSpan = document.createElement('span');
+                    leftSpan.className = 'shelter-name-txt';
+                    leftSpan.textContent = item.s.name;
+                    btn.append(leftSpan);
+
+                    if (origin && Number.isFinite(item.distMeters)) {
+                        const isNearest = rankIdx === 0;
+                        const badge = document.createElement('span');
+                        badge.className = 'shelter-dist-badge' + (isNearest ? ' nearest' : '');
+                        badge.textContent = `±${formatDistanceLabel(item.distMeters)}${isNearest ? ' • Terdekat' : ''}`;
+                        btn.append(badge);
+                    }
+
+                    btn.onclick = () => {
+                        userManuallyPickedShelter = true;
+                        sel.value = String(item.idx);
+                        syncShelterTriggerUI(ranked, sel.value, Boolean(origin));
+                        dd.querySelectorAll('.shelter-opt').forEach((el, i) => {
+                            el.classList.toggle('active', i === rankIdx);
+                        });
+                        closeShelterDropdown();
+                    };
+                    dd.append(btn);
+                });
+            }
+        }
+
+        function populateShelters() {
+            const origSel = document.getElementById('route-origin');
+            if (origSel) {
+                const oldOrig = origSel.value;
+                origSel.replaceChildren();
+                const gpsOpt = document.createElement('option');
+                gpsOpt.value = 'gps';
+                gpsOpt.textContent = userLocation ? (userLocation.isCustom ? 'Lokasi Custom GPS (aktif)' : 'Lokasi GPS saya (aktif)') : 'Lokasi GPS saya (jika tersedia)';
+                origSel.append(gpsOpt);
+                incidents.forEach((inc, i) => {
+                    const o = document.createElement('option');
+                    o.value = String(i);
+                    o.textContent = 'Titik Zona: ' + inc.lokasi;
+                    origSel.append(o);
+                });
+                if ([...origSel.options].some(o => o.value === oldOrig)) origSel.value = oldOrig;
+            }
+            updateShelterSort();
+        }
+        function locateUser() { if (!navigator.geolocation) { alert('Browser ini tidak menyediakan Geolocation.'); return } navigator.geolocation.getCurrentPosition(pos => { isCustomLocation = false; toggleCustomGpsMode(false); userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, isCustom: false }; map.setView([userLocation.lat, userLocation.lng], 15); renderMap(); populateShelters(); checkGeofence(); startGpsMonitoring() }, err => alert('Lokasi tidak dapat diakses: ' + err.message + '. Pastikan izin lokasi aktif dan halaman dibuka melalui HTTPS atau localhost.'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }) }
+        function haversine(a, b) { const R = 6371000, toRad = x => x * Math.PI / 180, dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng), x = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)) }
+        function checkGeofence() { if (!userLocation) return; const near = incidents.map(i => ({ i, d: haversine(userLocation, i) })).filter(x => x.d <= x.i.radius).sort((a, b) => a.d - b.d)[0]; if (near) { document.getElementById('geofence-text').textContent = `Anda berada sekitar ${Math.round(near.d)} meter dari titik ${near.i.lokasi}. Ini adalah buffer demo, bukan peringatan resmi.`; document.getElementById('geofence-alert').classList.add('show') } else document.getElementById('geofence-alert').classList.remove('show') }
+        function dismissAlert() { document.getElementById('geofence-alert').classList.remove('show') }
+        function startGpsMonitoring() { if (!navigator.geolocation || watchId !== null) return; watchId = navigator.geolocation.watchPosition(pos => { userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }; renderMap(); updateShelterSort(); checkGeofence() }, () => { }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 }) }
+        function renderEvacuationVisual(origin, originName, dest, coords, distKm, durMin, closeZones) {
+            const visualEl = document.getElementById('evac-visual');
+            visualEl.classList.add('show');
+
+            const distMeters = Number(distKm) * 1000;
+            const walkMin = Math.max(1, Math.round(distMeters / 75)); // ~4.5 km/jam (75 m/menit)
+            const carMin = durMin; // OSRM driving duration
+            const motoMin = Math.max(1, Math.round(carMin * 0.88)); // Motor sedikit lebih cepat bermanuver di jalan berkelok/padat
+
+            function fmtDur(m) {
+                if (m < 60) return `${m} menit`;
+                const h = Math.floor(m / 60);
+                const rem = m % 60;
+                return rem > 0 ? `${h} jam ${rem} mnt` : `${h} jam`;
+            }
+
+            let bestMode = 'mobil';
+            let recTitle = 'Saran: Mengemudi Mobil';
+            let recReason = 'Jarak jauh (> 15 km), lebih aman & stabil';
+            if (distMeters <= 1200) {
+                bestMode = 'jalan';
+                recTitle = 'Saran: Jalan Kaki';
+                recReason = 'Jarak dekat (≤ 1,2 km), terhindar dari hambatan kendaraan';
+            } else if (distMeters <= 15000 || closeZones.length > 0) {
+                bestMode = 'motor';
+                recTitle = 'Saran: Mengemudi Motor';
+                recReason = closeZones.length > 0
+                    ? 'Lincah bermanuver jika jalur menyempit dekat zona rawan'
+                    : 'Jarak menengah, paling cepat & fleksibel';
+            }
+
+            const primaryDurText = bestMode === 'jalan' ? fmtDur(walkMin) : bestMode === 'motor' ? fmtDur(motoMin) : fmtDur(carMin);
+
+            document.getElementById('evac-distance').textContent = `${distKm} km`;
+            document.getElementById('evac-duration').textContent = primaryDurText;
+            document.getElementById('evac-mode-rec').textContent = `★ ${recTitle} — ${recReason}`;
+
+            const modesEl = document.getElementById('evac-modes-list');
+            if (modesEl) {
+                const modes = [
+                    { key: 'jalan', icon: '🚶', label: 'Jalan Kaki', val: fmtDur(walkMin) },
+                    { key: 'motor', icon: '🏍️', label: 'Mengemudi Motor', val: fmtDur(motoMin) },
+                    { key: 'mobil', icon: '🚗', label: 'Mengemudi Mobil', val: fmtDur(carMin) }
+                ];
+                modesEl.replaceChildren();
+                modes.forEach(m => {
+                    const row = document.createElement('div');
+                    row.className = 'evac-mode-row' + (m.key === bestMode ? ' best' : '');
+                    const left = document.createElement('span');
+                    left.style.margin = '0';
+                    left.style.color = 'inherit';
+                    left.textContent = `${m.icon} ${m.label}${m.key === bestMode ? ' (Disarankan)' : ''}`;
+                    const right = document.createElement('span');
+                    right.style.margin = '0';
+                    right.style.color = 'inherit';
+                    right.textContent = m.val;
+                    row.append(left, right);
+                    modesEl.append(row);
+                });
+            }
+
+            document.getElementById('evac-origin-label').textContent = `Dari: ${originName}`;
+            document.getElementById('evac-dest-label').textContent = `Ke: ${dest.name}`;
+            document.getElementById('evac-map-sub').textContent = `${originName} → ${dest.name}`;
+
+            const badge = document.getElementById('evac-route-badge');
+            const safetyTitle = document.getElementById('evac-safety-status');
+            const safetyDetail = document.getElementById('evac-safety-detail');
+            if (closeZones.length) {
+                badge.textContent = 'PERLU WASPADA';
+                badge.className = 'pill';
+                safetyTitle.textContent = `Dekat ${closeZones.length} Zona Rawan`;
+                safetyTitle.style.color = 'var(--amber)';
+                safetyDetail.textContent = 'Melintasi dekat: ' + closeZones.map(x => x.i.lokasi).join(', ');
+            } else {
+                badge.textContent = 'JALUR RELATIF AMAN';
+                badge.className = 'pill safe';
+                safetyTitle.textContent = 'Bebas Buffer Zona';
+                safetyTitle.style.color = 'var(--green)';
+                safetyDetail.textContent = 'Tidak memotong radius zona rawan yang terdaftar';
+            }
+
+            setTimeout(() => {
+                if (!evacMap) {
+                    evacMap = L.map('evac-map').setView([origin.lat, origin.lng], 12);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(evacMap);
+                }
+                evacMap.invalidateSize();
+
+                evacLayers.forEach(l => evacMap.removeLayer(l));
+                evacLayers = [];
+
+                const closeIds = new Set(closeZones.map(x => x.i.id));
+
+                incidents.forEach(i => {
+                    const isCrossed = closeIds.has(i.id);
+                    const color = isCrossed ? '#c84b31' : (i.level === 'TINGGI' ? '#c84b31' : i.level === 'RINGAN' ? '#0d9488' : '#bd741c');
+                    const c = L.circle([i.lat, i.lng], {
+                        radius: i.radius,
+                        color,
+                        fillColor: color,
+                        fillOpacity: isCrossed ? 0.34 : 0.12,
+                        weight: isCrossed ? 3 : 1.5,
+                        dashArray: isCrossed ? '6, 6' : null
+                    }).addTo(evacMap).bindPopup(`<b>${isCrossed ? '⚠ ZONA RAWAN TERLEWATI' : 'Zona Rawan'}</b><br>${escapeHtml(i.lokasi)}<br>Tingkat: ${i.level} • Radius: ${i.radius} m`);
+                    evacLayers.push(c);
+
+                    if (isCrossed) {
+                        const warnIcon = L.divIcon({
+                            className: '',
+                            html: '<div class="hazard-warn-pin" title="Zona Rawan Terlewati">⚠</div>',
+                            iconSize: [28, 28],
+                            iconAnchor: [14, 14]
+                        });
+                        const warnMarker = L.marker([i.lat, i.lng], { icon: warnIcon, zIndexOffset: 900 })
+                            .addTo(evacMap)
+                            .bindPopup(`<b>⚠ PERINGATAN ZONA RAWAN</b><br>${escapeHtml(i.lokasi)}<br>Tingkat: <b>${i.level}</b> • Buffer: ${i.radius} m`);
+                        warnMarker.bindTooltip(`<b>⚠ ${escapeHtml(i.lokasi)}</b>`, {
+                            permanent: true,
+                            direction: 'top',
+                            offset: [0, -14]
+                        });
+                        evacLayers.push(warnMarker);
+                    }
+                });
+
+                const line = L.polyline(coords, {
+                    color: closeZones.length ? '#bd741c' : '#2e7043',
+                    weight: 6,
+                    opacity: 0.92
+                }).addTo(evacMap);
+                line.bindTooltip(`<b>${distKm} km • ±${durMin} menit</b>`, { permanent: true, direction: 'center' });
+                evacLayers.push(line);
+
+                // Highlight specific route segments that pass inside any hazard zone radius in bright red
+                closeZones.forEach(cz => {
+                    const dangerPts = coords.filter(([lat, lng]) => haversine({ lat, lng }, cz.i) <= cz.i.radius);
+                    if (dangerPts.length >= 2) {
+                        const dangerSeg = L.polyline(dangerPts, {
+                            color: '#c84b31',
+                            weight: 8,
+                            opacity: 0.98
+                        }).addTo(evacMap).bindPopup(`<b>⚠ Segmen Jalur di Dalam Buffer</b><br>${escapeHtml(cz.i.lokasi)}`);
+                        evacLayers.push(dangerSeg);
+                    }
+                });
+
+                const startMarker = L.circleMarker([origin.lat, origin.lng], {
+                    radius: 8,
+                    color: '#fff',
+                    weight: 3,
+                    fillColor: '#2563eb',
+                    fillOpacity: 1
+                }).addTo(evacMap).bindPopup(`<b>Titik Awal</b><br>${escapeHtml(originName)}`);
+
+                const endMarker = L.marker([dest.lat, dest.lng])
+                    .addTo(evacMap)
+                    .bindPopup(`<b>Posko Tujuan</b><br>${escapeHtml(dest.name)}<br><b>Jarak:</b> ${distKm} km<br><b>Waktu:</b> ±${durMin} menit`);
+
+                evacLayers.push(startMarker, endMarker);
+                evacMap.fitBounds(line.getBounds(), { padding: [45, 45] });
+            }, 80);
+        }
+
+        async function computeEvacuationRoute() {
+            const result = document.getElementById('route-result');
+            const idx = Number(document.getElementById('route-dest').value || 0), dest = shelters[idx];
+            if (!dest) { result.className = 'result warn'; result.textContent = 'Belum ada posko tujuan.'; return }
+            const origVal = document.getElementById('route-origin').value;
+            let origin = null;
+            let originName = '';
+            if (origVal === 'gps') {
+                if (userLocation) {
+                    origin = userLocation;
+                    originName = userLocation.isCustom ? 'Lokasi Custom GPS' : 'Lokasi GPS Saya';
+                } else if (incidents[0]) {
+                    origin = { lat: incidents[0].lat, lng: incidents[0].lng };
+                    originName = incidents[0].lokasi;
+                }
+            } else {
+                const chosen = incidents[Number(origVal)];
+                if (chosen) {
+                    origin = { lat: chosen.lat, lng: chosen.lng };
+                    originName = chosen.lokasi;
+                } else if (userLocation) {
+                    origin = userLocation;
+                    originName = 'Lokasi GPS Saya';
+                }
+            }
+            if (!origin) { result.className = 'result warn'; result.textContent = 'Titik awal tidak tersedia.'; return; }
+            result.className = 'result';
+            result.textContent = 'Meminta rute jalan dari layanan OSRM…';
+            try {
+                const url = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson&steps=false`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Layanan routing merespons HTTP ' + res.status);
+                const data = await res.json();
+                if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Rute tidak ditemukan');
+                const route = data.routes[0], coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+                const distKm = (route.distance / 1000).toFixed(1);
+                const durMin = Math.max(1, Math.round(route.duration / 60));
+
+                const close = incidents.map(i => ({ i, min: minimumRouteDistance(coords, i) })).filter(x => x.min <= x.i.radius);
+                renderEvacuationVisual(origin, originName, dest, coords, distKm, durMin, close);
+
+                result.className = 'result ' + (close.length ? 'warn' : 'good');
+                const walkEst = Math.max(1, Math.round((route.distance) / 75));
+                const motoEst = Math.max(1, Math.round(durMin * 0.88));
+                const recModeLabel = route.distance <= 1200 ? 'Jalan Kaki' : (route.distance <= 15000 || close.length > 0) ? 'Mengemudi Motor' : 'Mengemudi Mobil';
+                result.textContent = `Rute ditemukan ke ${dest.name} (${distKm} km). Rekomendasi terbaik: ${recModeLabel} • Estimasi: Jalan kaki ±${walkEst} mnt | Motor ±${motoEst} mnt | Mobil ±${durMin} mnt. ${close.length ? 'PERHATIAN: rute mendekati buffer ' + close.map(x => x.i.lokasi).join('; ') + '.' : 'Tidak terdeteksi berdekatan dengan buffer titik kejadian yang dimuat.'} Ini bukan jaminan rute aman; verifikasi penutupan jalan dan instruksi BPBD sebelum digunakan.`;
+            } catch (e) {
+                result.className = 'result bad';
+                result.textContent = 'Gagal menghitung rute: ' + e.message + '. Periksa koneksi internet atau coba lagi. Tidak ada estimasi jarak/waktu yang dibuat-buat.';
+            }
+        }
+        function minimumRouteDistance(coords, point) { let min = Infinity; for (let k = 0; k < coords.length; k += Math.max(1, Math.floor(coords.length / 80))) { const [lat, lng] = coords[k]; min = Math.min(min, haversine({ lat, lng }, point)) } return min }
+        function openPicker() { document.getElementById('picker-modal').classList.add('open'); setTimeout(() => { if (!pickerMap) { pickerMap = L.map('picker-map').setView([Number(document.getElementById('rep-lat').value), Number(document.getElementById('rep-lng').value)], 11); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(pickerMap); pickerMap.on('click', e => setPicked(e.latlng.lat, e.latlng.lng)) } pickerMap.invalidateSize(); }, 100) }
+        function setPicked(lat, lng) { picked = { lat, lng }; if (pickerMarker) pickerMap.removeLayer(pickerMarker); pickerMarker = L.marker([lat, lng]).addTo(pickerMap); document.getElementById('picker-readout').textContent = `Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}` }
+        function confirmPicker() { if (!picked) { alert('Klik peta untuk menentukan titik terlebih dahulu.'); return } document.getElementById('rep-lat').value = picked.lat.toFixed(6); document.getElementById('rep-lng').value = picked.lng.toFixed(6); closePicker() }
+        function closePicker() { document.getElementById('picker-modal').classList.remove('open') }
+        function useGpsForReport() { if (!userLocation) { locateUser(); return } document.getElementById('rep-lat').value = userLocation.lat; document.getElementById('rep-lng').value = userLocation.lng }
+        async function submitCitizenReport(e) {
+            e.preventDefault();
+            const nama = document.getElementById('rep-name').value.trim();
+            const lokasi = document.getElementById('rep-location').value.trim();
+            const lat = Number(document.getElementById('rep-lat').value);
+            const lng = Number(document.getElementById('rep-lng').value);
+            const level = document.getElementById('rep-severity').value;
+            const desc = document.getElementById('rep-desc').value.trim();
+            if (!nama || !lokasi || !desc || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+                alert('Periksa kembali isian dan koordinat laporan.');
+                return;
+            }
+            const btn = e.target.querySelector('button[type="submit"]');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Mengirim ke database...';
+            try {
+                const { error } = await sb
+                    .from('laporan_warga')
+                    .insert([{ nama, lokasi, lat, lng, level, deskripsi: desc }]);
+                if (error) throw error;
+                document.getElementById('report-form').reset();
+                document.getElementById('rep-lat').value = '-7.6485';
+                document.getElementById('rep-lng').value = '110.1452';
+                await loadReportsFromDB();
+                alert('Laporan berhasil terkirim dan masuk ke database Supabase!');
+            } catch (err) {
+                alert('Gagal mengirim laporan ke Supabase: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        }
+        function exportReports() { const blob = new Blob([JSON.stringify(reports, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'landguard-laporan-supabase.json'; a.click(); URL.revokeObjectURL(url) }
+        function normalizeApiPayload(payload) { let arr = Array.isArray(payload) ? payload : (payload.features || payload.data || payload.results || payload.incidents); if (!Array.isArray(arr)) throw new Error('Format JSON tidak dikenali. Diperlukan array data/features.'); return arr.map((x, n) => { const p = x.properties || x; const g = x.geometry?.coordinates; const lat = Number(p.lat ?? p.latitude ?? g?.[1]), lng = Number(p.lng ?? p.lon ?? p.longitude ?? g?.[0]); const slope = Number(p.slope ?? p.kemiringan ?? 0), rain = Number(p.rain ?? p.curah_hujan ?? 0); if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new Error('Ada record tanpa koordinat valid pada item ' + (n + 1)); return { id: String(p.id ?? 'API-' + (n + 1)), lokasi: String(p.lokasi ?? p.location ?? p.nama ?? 'Lokasi tidak diketahui'), lat, lng, radius: Number(p.radius ?? 300), level: (() => { const lv = String(p.level ?? p.tingkat ?? 'SEDANG').toUpperCase(); return lv.includes('TINGGI') ? 'TINGGI' : (lv.includes('RINGAN') || lv.includes('RENDAH')) ? 'RINGAN' : 'SEDANG'; })(), slope, rain, status: String(p.status ?? 'Tidak diketahui'), waktu: String(p.waktu ?? p.updated_at ?? 'Waktu tidak tersedia'), pelapor: 'API eksternal' } }) }
+        async function syncBPBDData() { const input = document.getElementById('api-url'), url = input.value.trim(), status = document.getElementById('api-status'); if (!url) { applyScopeData(); renderAll(); status.className = 'result warn'; status.textContent = 'Tidak ada URL API. Dataset contoh lokal dimuat; tidak ada permintaan jaringan yang dilakukan.'; return } try { const parsed = new URL(url); if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('URL harus menggunakan HTTP/HTTPS'); status.className = 'result'; status.textContent = 'Menghubungi endpoint…'; const res = await fetch(parsed.href, { headers: { Accept: 'application/json' } }); if (!res.ok) throw new Error('HTTP ' + res.status); const payload = await res.json(); const mapped = normalizeApiPayload(payload); incidents = mapped; document.getElementById('region-status').textContent = 'API EKSTERNAL'; renderAll(); status.className = 'result good'; status.textContent = `Berhasil mengambil ${mapped.length} record. Sumber: ${parsed.origin}. Waktu akses: ${new Date().toLocaleString('id-ID')}. Periksa validitas dan otoritas sumber sebelum menganggapnya data resmi.` } catch (e) { status.className = 'result bad'; status.textContent = 'Pengambilan API gagal: ' + e.message + '. Kemungkinan endpoint tidak tersedia, format berbeda, atau CORS dibatasi. Dataset aktif tidak diganti.' } }
+        function exportData() { const data = { generated_at: new Date().toISOString(), scope, incidents, reports }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = 'landguard-data.json'; a.click(); URL.revokeObjectURL(u) }
+        syncRegionSelectAndLabel();
+        renderRegionOptions('');
+        applyScopeData();
+        renderAll();
+        detectInitialGpsRegion();
+        loadGeoDataFromDB();
+        loadReportsFromDB();
+
+        // ============================================
+        // OPENSTREETMAP CONFIGURATION
+        // ============================================
+
+        const OSM_CONFIG = {
+            tileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+            attribution: "&copy; OpenStreetMap contributors",
+
+            maxZoom: 19
+        };
+
+
+        // ============================================
+        // INITIALIZE OPENSTREETMAP
+        // ============================================
+
+        function initializeOpenStreetMap() {
+
+            const map = L.map("map").setView(
+                [-7.7956, 110.3695],
+                11
+            );
+
+            const osmLayer = L.tileLayer(
+                OSM_CONFIG.tileUrl,
+                {
+                    attribution: OSM_CONFIG.attribution,
+                    maxZoom: OSM_CONFIG.maxZoom
+                }
+            );
+
+            osmLayer.addTo(map);
+
+            return map;
+        }
+    </script>
+</body>
+
+</html>
