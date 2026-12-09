@@ -257,24 +257,178 @@
 
         .notice {
             display: none;
-            background: var(--redbg);
-            border: 1px solid #f2c4b9;
-            color: #8e2e1c;
-            padding: 13px 15px;
-            border-radius: 12px;
+            background: linear-gradient(135deg, #991b1b 0%, #c84b31 100%);
+            border: 2px solid #fca5a5;
+            color: #fff;
+            padding: 15px 18px;
+            border-radius: 14px;
             margin-bottom: 16px;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            font-size: 12px
+            gap: 14px;
+            font-size: 12px;
+            box-shadow: 0 10px 28px rgba(200, 75, 49, 0.35);
+            animation: ewsPulse 1.8s infinite
+        }
+
+        .notice.warn-level {
+            background: linear-gradient(135deg, #92400e 0%, #bd741c 100%);
+            border-color: #fcd34d;
+            box-shadow: 0 10px 28px rgba(189, 116, 28, 0.3)
+        }
+
+        .notice.low-level {
+            background: linear-gradient(135deg, #115e59 0%, #0d9488 100%);
+            border-color: #99f6e4;
+            box-shadow: 0 10px 28px rgba(13, 148, 136, 0.28)
+        }
+
+        @keyframes ewsPulse {
+            0% { box-shadow: 0 0 0 0 rgba(200, 75, 49, 0.55), 0 8px 24px rgba(200, 75, 49, 0.3); }
+            70% { box-shadow: 0 0 0 10px rgba(200, 75, 49, 0), 0 8px 24px rgba(200, 75, 49, 0.3); }
+            100% { box-shadow: 0 0 0 0 rgba(200, 75, 49, 0), 0 8px 24px rgba(200, 75, 49, 0.3); }
         }
 
         .notice.show {
-            display: flex
+            display: flex;
+            flex-wrap: wrap
         }
 
-        .notice button {
+        .ews-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex: 1;
+            min-width: 240px
+        }
+
+        .ews-siren {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.2);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
             flex-shrink: 0
+        }
+
+        .ews-meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 10px
+        }
+
+        .ews-chip {
+            background: rgba(255, 255, 255, 0.22);
+            padding: 3px 8px;
+            border-radius: 99px;
+            font-weight: 700
+        }
+
+        .ews-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .ews-btn-evac {
+            background: #fff;
+            color: #991b1b;
+            border: 0;
+            font-weight: 800;
+            padding: 9px 13px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 11px
+        }
+
+        .ews-btn-evac:hover {
+            background: #fef2f2
+        }
+
+        .ews-btn-sound {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            font-weight: 700;
+            padding: 8px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 11px
+        }
+
+        .ews-btn-close {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            font-weight: 700;
+            padding: 8px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 11px
+        }
+
+        .btn.ews-demo-btn {
+            background: var(--redbg);
+            color: var(--red);
+            border-color: #f2c4b9
+        }
+
+        .ews-modal-box {
+            width: min(460px, 100%);
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            border: 2px solid #c84b31
+        }
+
+        .ews-modal-header {
+            background: linear-gradient(135deg, #991b1b 0%, #c84b31 100%);
+            color: #fff;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .ews-modal-header.warn-level {
+            background: linear-gradient(135deg, #92400e 0%, #bd741c 100%)
+        }
+
+        .ews-modal-header.low-level {
+            background: linear-gradient(135deg, #115e59 0%, #0d9488 100%)
+        }
+
+        .ews-modal-body {
+            padding: 16px 18px;
+            font-size: 12px;
+            line-height: 1.65;
+            color: var(--ink)
+        }
+
+        .ews-detail-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+            margin: 12px 0;
+            font-size: 11px;
+            display: grid;
+            gap: 5px
+        }
+
+        .ews-modal-footer {
+            padding: 12px 18px 16px;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-wrap: wrap
         }
 
         .grid {
@@ -1207,7 +1361,7 @@
                     onclick="showPage('reports')">⚑ Laporan Warga <span class="count"
                         id="report-count">0</span></button><button data-page="integration"
                     onclick="showPage('integration')">⚙ Integrasi Data</button><button data-page="team"
-                    onclick="showPage('team')">👥︎ Identitas Kelompok</button></nav>
+                    onclick="showPage('team')">👥 Identitas Kelompok</button></nav>
             <div class="side-note"><strong>MODE PROTOTIPE</strong>Data contoh ditandai sebagai simulasi. GPS, peta, dan
                 routing memerlukan izin perangkat serta koneksi internet. Laporan warga terhubung langsung ke database Supabase.</div>
         </aside>
@@ -1217,14 +1371,24 @@
                     <h1 id="page-title">Dashboard Pemantauan Longsor</h1>
                     <p id="page-desc">Peta kejadian, zona kewaspadaan, dan lokasi pengguna</p>
                 </div>
-                <div class="top-actions"><button class="btn" onclick="locateUser()">◎ Lokasi Saya</button><button
+                <div class="top-actions"><button class="btn ews-demo-btn" onclick="triggerDemoEWS()">🚨 Simulasi Peringatan Dini</button><button class="btn" onclick="locateUser()">◎ Lokasi Saya</button><button
                         class="btn" id="custom-gps-btn" onclick="toggleCustomGpsMode()">⌖ Custom Lokasi GPS</button><button
                         class="btn primary" onclick="syncBPBDData()">↻ Ambil Data API</button></div>
             </header>
             <div class="notice" id="geofence-alert">
-                <div><b>⚠ PERINGATAN GEOFENCE</b>
-                    <div id="geofence-text">Lokasi Anda terdeteksi dekat area kewaspadaan.</div>
-                </div><button class="btn" onclick="dismissAlert()">Tutup</button>
+                <div class="ews-left">
+                    <div class="ews-siren">🚨</div>
+                    <div>
+                        <b id="geofence-title" style="font-size:13px;letter-spacing:.2px">PERINGATAN DINI LONGSOR (GEOFENCE AKTIF)</b>
+                        <div id="geofence-text" style="margin-top:3px">Lokasi Anda terdeteksi berada di dalam radius zona rawan longsor.</div>
+                        <div class="ews-meta" id="geofence-meta"></div>
+                    </div>
+                </div>
+                <div class="ews-actions">
+                    <button class="ews-btn-evac" onclick="evacuateFromAlert()">➜ Evakuasi ke Posko Terdekat</button>
+                    <button class="ews-btn-sound" id="ews-sound-btn" onclick="playWarningAlarm()">🔊 Bunyikan Sirine</button>
+                    <button class="ews-btn-close" onclick="dismissAlert()">Tutup</button>
+                </div>
             </div>
             <section class="page active" id="page-dashboard">
                 <div class="grid">
@@ -1500,7 +1664,7 @@
     </div>
     <nav class="mobile-nav"><button class="active" data-page="dashboard"
             onclick="showPage('dashboard')">▦<span>Dashboard</span></button><button data-page="geoint"
-            onclick="showPage('geoint')">🌐︎<span>GeoInt</span></button><button data-page="evac"
+            onclick="showPage('geoint')">⌁<span>GeoInt</span></button><button data-page="evac"
             onclick="showPage('evac')">➜<span>Rute</span></button><button data-page="reports"
             onclick="showPage('reports')">⚑<span>Laporan</span></button><button data-page="integration"
             onclick="showPage('integration')">⚙<span>Data</span></button><button data-page="team"
@@ -1514,6 +1678,30 @@
             <div class="toolbar" style="justify-content:space-between;margin-top:12px"><span class="hint"
                     id="picker-readout">Belum memilih titik</span><button class="btn primary"
                     onclick="confirmPicker()">Gunakan Titik Ini</button></div>
+        </div>
+    </div>
+    <div class="modal" id="ews-modal">
+        <div class="ews-modal-box" id="ews-modal-box">
+            <div class="ews-modal-header" id="ews-modal-header">
+                <div style="display:flex;align-items:center;gap:10px">
+                    <span style="font-size:22px">🚨</span>
+                    <div>
+                        <b style="font-size:14px;display:block" id="ews-modal-title">PERINGATAN DINI BAHAYA LONGSOR</b>
+                        <small style="font-size:10px;opacity:.9" id="ews-modal-subtitle">Sistem Deteksi Radius Geofence (LBS)</small>
+                    </div>
+                </div>
+                <button class="ews-btn-close" onclick="closeEwsModal()">✕</button>
+            </div>
+            <div class="ews-modal-body">
+                <p id="ews-modal-msg">Lokasi Anda terdeteksi memasuki radius zona rawan tanah longsor. Harap segera menjauh menuju posko evakuasi terdekat.</p>
+                <div class="ews-detail-box" id="ews-modal-details"></div>
+                <p style="font-size:10px;color:var(--muted)"><b>Arahan Darurat:</b> Hindari lereng curam, tebing jalan, dan aliran air keruh. Gunakan tombol evakuasi di bawah untuk melihat rute teraman menuju posko terdekat.</p>
+            </div>
+            <div class="ews-modal-footer">
+                <button class="btn" onclick="playWarningAlarm()">🔊 Ulangi Sirine</button>
+                <button class="btn" onclick="closeEwsModal()">Saya Mengerti</button>
+                <button class="btn danger" onclick="closeEwsModal(); evacuateFromAlert();">➜ Rute Evakuasi Terdekat</button>
+            </div>
         </div>
     </div>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -1825,15 +2013,28 @@
                 hazardLayers.push(m);
             }); if (userLocation) {
                 if (userMarker) map.removeLayer(userMarker);
+                if (userRadiusCircle) map.removeLayer(userRadiusCircle);
+
+                const inDanger = incidents.some(i => haversine(userLocation, i) <= i.radius);
                 const locLabel = userLocation.isCustom ? 'Lokasi Custom GPS Anda' : 'Lokasi perangkat Anda';
+
+                userRadiusCircle = L.circle([userLocation.lat, userLocation.lng], {
+                    radius: inDanger ? 90 : 45,
+                    color: inDanger ? '#c84b31' : '#2563eb',
+                    fillColor: inDanger ? '#c84b31' : '#2563eb',
+                    fillOpacity: inDanger ? 0.22 : 0.12,
+                    weight: 1.5,
+                    dashArray: inDanger ? '4, 4' : null
+                }).addTo(map);
+
                 userMarker = L.circleMarker([userLocation.lat, userLocation.lng], {
                     radius: 9,
                     color: '#fff',
                     weight: 3,
-                    fillColor: '#2563eb',
+                    fillColor: inDanger ? '#c84b31' : '#2563eb',
                     fillOpacity: 1
-                }).addTo(map).bindPopup(`<b>${locLabel}</b><br><small>${userLocation.lat.toFixed(5)}, ${userLocation.lng.toFixed(5)}</small>`);
-                if (userLocation.isCustom) userMarker.openPopup();
+                }).addTo(map).bindPopup(`<b>${locLabel}</b>${inDanger ? '<br><span style="color:#c84b31;font-weight:700">⚠ Berada di dalam radius longsor!</span>' : ''}<br><small>${userLocation.lat.toFixed(5)}, ${userLocation.lng.toFixed(5)}</small>`);
+                if (userLocation.isCustom && !inDanger) userMarker.openPopup();
             } }
         function renderTimeline() { const el = document.getElementById('incident-list'); el.replaceChildren(); incidents.forEach(i => { const d = document.createElement('div'); d.className = 'item ' + (i.level === 'TINGGI' ? 'high' : i.level === 'RINGAN' ? 'low' : ''); const b = document.createElement('b'); b.textContent = i.lokasi; const s = document.createElement('small'); s.textContent = `${i.id} • ${i.lat.toFixed(4)}, ${i.lng.toFixed(4)} • ${i.waktu}`; const p = document.createElement('span'); p.className = 'pill ' + (i.level === 'TINGGI' ? 'high' : i.level === 'RINGAN' ? 'low' : ''); p.textContent = i.level; d.append(b, s, p); d.onclick = () => { map.setView([i.lat, i.lng], 14); showPage('dashboard') }; el.append(d) }) }
         function scoreRisk(i) { const slope = Math.min(50, Math.max(0, (i.slope / 45) * 50)); const rain = Math.min(50, Math.max(0, (i.rain / 100) * 50)); return Math.round(slope + rain) }
@@ -2017,8 +2218,149 @@
         }
         function locateUser() { if (!navigator.geolocation) { alert('Browser ini tidak menyediakan Geolocation.'); return } navigator.geolocation.getCurrentPosition(pos => { isCustomLocation = false; toggleCustomGpsMode(false); userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, isCustom: false }; map.setView([userLocation.lat, userLocation.lng], 15); renderMap(); populateShelters(); checkGeofence(); startGpsMonitoring() }, err => alert('Lokasi tidak dapat diakses: ' + err.message + '. Pastikan izin lokasi aktif dan halaman dibuka melalui HTTPS atau localhost.'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }) }
         function haversine(a, b) { const R = 6371000, toRad = x => x * Math.PI / 180, dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng), x = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)) }
-        function checkGeofence() { if (!userLocation) return; const near = incidents.map(i => ({ i, d: haversine(userLocation, i) })).filter(x => x.d <= x.i.radius).sort((a, b) => a.d - b.d)[0]; if (near) { document.getElementById('geofence-text').textContent = `Anda berada sekitar ${Math.round(near.d)} meter dari titik ${near.i.lokasi}. Ini adalah buffer demo, bukan peringatan resmi.`; document.getElementById('geofence-alert').classList.add('show') } else document.getElementById('geofence-alert').classList.remove('show') }
-        function dismissAlert() { document.getElementById('geofence-alert').classList.remove('show') }
+        let lastAlertZoneKey = '';
+        let activeHazardNear = null;
+        let userRadiusCircle = null;
+
+        function playWarningAlarm() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [0, 0.28, 0.56].forEach((offset, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(idx === 2 ? 980 : 820, now + offset);
+                    osc.frequency.exponentialRampToValueAtTime(640, now + offset + 0.22);
+                    gain.gain.setValueAtTime(0.14, now + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.23);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + offset);
+                    osc.stop(now + offset + 0.24);
+                });
+            } catch (e) {
+                console.warn('Audio sirine diblokir browser sebelum interaksi pengguna:', e.message);
+            }
+        }
+
+        function closeEwsModal() {
+            const modal = document.getElementById('ews-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function openEwsModal(near) {
+            const modal = document.getElementById('ews-modal');
+            const box = document.getElementById('ews-modal-box');
+            const header = document.getElementById('ews-modal-header');
+            const title = document.getElementById('ews-modal-title');
+            const msg = document.getElementById('ews-modal-msg');
+            const details = document.getElementById('ews-modal-details');
+            if (!modal || !near) return;
+
+            const lv = String(near.i.level || 'SEDANG').toUpperCase();
+            header.className = 'ews-modal-header' + (lv === 'SEDANG' ? ' warn-level' : lv === 'RINGAN' ? ' low-level' : '');
+            box.style.borderColor = lv === 'TINGGI' ? '#c84b31' : lv === 'RINGAN' ? '#0d9488' : '#bd741c';
+            title.textContent = lv === 'TINGGI'
+                ? '🚨 PERINGATAN DINI: ZONA BAHAYA TINGGI!'
+                : lv === 'RINGAN'
+                    ? '⚠ PERINGATAN DINI: ZONA KEWASPADAAN RINGAN'
+                    : '⚠ PERINGATAN DINI: ZONA RAWAN LONGSOR';
+
+            const distInt = Math.round(near.d);
+            msg.innerHTML = `Posisi GPS Anda terdeteksi berada <b>${distInt} meter</b> dari pusat titik rawan longsor <b>${escapeHtml(near.i.lokasi)}</b> (di dalam radius bahaya <b>${near.i.radius} m</b>).`;
+
+            const nearestShelter = shelters
+                .map(s => ({ s, d: haversine(userLocation, s) }))
+                .sort((a, b) => a.d - b.d)[0];
+
+            details.innerHTML = `
+                <div><b>📍 Lokasi Zona:</b> ${escapeHtml(near.i.lokasi)}</div>
+                <div><b>📊 Tingkat Kerawanan:</b> ${lv} (Lereng ${near.i.slope}° • Curah Hujan ${near.i.rain} mm/hari)</div>
+                <div><b>📏 Jarak Anda ke Titik Rawan:</b> ${distInt} meter (Radius Zona: ${near.i.radius} m)</div>
+                <div><b>🏥 Posko Evakuasi Terdekat:</b> ${nearestShelter ? `${escapeHtml(nearestShelter.s.name)} (±${formatDistanceLabel(nearestShelter.d)})` : 'Lihat tab Jalur Evakuasi'}</div>
+            `;
+
+            modal.classList.add('open');
+        }
+
+        function checkGeofence(forcePopup = false) {
+            if (!userLocation) return;
+            const near = incidents
+                .map(i => ({ i, d: haversine(userLocation, i) }))
+                .filter(x => x.d <= x.i.radius)
+                .sort((a, b) => a.d - b.d)[0];
+
+            const alertEl = document.getElementById('geofence-alert');
+            const titleEl = document.getElementById('geofence-title');
+            const textEl = document.getElementById('geofence-text');
+            const metaEl = document.getElementById('geofence-meta');
+
+            if (near) {
+                activeHazardNear = near;
+                const lv = String(near.i.level || 'SEDANG').toUpperCase();
+                alertEl.className = 'notice show' + (lv === 'SEDANG' ? ' warn-level' : lv === 'RINGAN' ? ' low-level' : '');
+                titleEl.textContent = `PERINGATAN DINI LONGSOR — RISIKO ${lv} (GEOFENCE AKTIF)`;
+                textEl.innerHTML = `Anda berada <b>${Math.round(near.d)} meter</b> dari titik <b>${escapeHtml(near.i.lokasi)}</b> (di dalam radius bahaya <b>${near.i.radius} m</b>). Segera menjauh dari lereng curam!`;
+
+                if (metaEl) {
+                    metaEl.innerHTML = `
+                        <span class="ews-chip">📏 Jarak: ${Math.round(near.d)} m / ${near.i.radius} m</span>
+                        <span class="ews-chip">⛰ Lereng: ${near.i.slope}°</span>
+                        <span class="ews-chip">🌧 Hujan: ${near.i.rain} mm/hari</span>
+                    `;
+                }
+
+                const zoneKey = `${near.i.id}-${Math.round(userLocation.lat * 10000)}-${Math.round(userLocation.lng * 10000)}`;
+                if (forcePopup || lastAlertZoneKey !== zoneKey) {
+                    lastAlertZoneKey = zoneKey;
+                    playWarningAlarm();
+                    openEwsModal(near);
+                }
+            } else {
+                activeHazardNear = null;
+                lastAlertZoneKey = '';
+                alertEl.classList.remove('show');
+                closeEwsModal();
+            }
+        }
+
+        function triggerDemoEWS() {
+            const targetZone = incidents.find(z => z.level === 'TINGGI') || incidents[0];
+            if (!targetZone) {
+                alert('Tidak ada titik zona rawan pada wilayah yang dipilih. Ubah wilayah ke D.I. Yogyakarta atau Nasional terlebih dahulu.');
+                return;
+            }
+            const demoLat = Number((targetZone.lat + 0.00055).toFixed(6));
+            const demoLng = Number((targetZone.lng + 0.00055).toFixed(6));
+
+            if (watchId !== null && navigator.geolocation) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            isCustomLocation = true;
+            userLocation = { lat: demoLat, lng: demoLng, accuracy: 8, isCustom: true };
+            showPage('dashboard');
+            map.setView([demoLat, demoLng], 15);
+            renderMap();
+            populateShelters();
+            checkGeofence(true);
+        }
+
+        function evacuateFromAlert() {
+            showPage('evac');
+            const origSel = document.getElementById('route-origin');
+            if (origSel) origSel.value = 'gps';
+            updateShelterSort(true);
+            computeEvacuationRoute();
+        }
+
+        function dismissAlert() {
+            document.getElementById('geofence-alert').classList.remove('show');
+            closeEwsModal();
+        }
         function startGpsMonitoring() { if (!navigator.geolocation || watchId !== null) return; watchId = navigator.geolocation.watchPosition(pos => { userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }; renderMap(); updateShelterSort(); checkGeofence() }, () => { }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 }) }
         function renderEvacuationVisual(origin, originName, dest, coords, distKm, durMin, closeZones) {
             const visualEl = document.getElementById('evac-visual');
