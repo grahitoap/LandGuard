@@ -2534,33 +2534,85 @@
             return 2 * R * Math.asin(Math.sqrt(x));
         }
 
+        let sharedAudioCtx = null;
+
+        function getAudioContext() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+                sharedAudioCtx = new AudioCtx();
+            }
+            if (sharedAudioCtx.state === 'suspended') {
+                sharedAudioCtx.resume().catch(() => {});
+            }
+            return sharedAudioCtx;
+        }
+
+        function unlockAudioContext() {
+            if (!alertSoundEnabled) return;
+            getAudioContext();
+        }
+
         function toggleAlertSound() {
             alertSoundEnabled = !alertSoundEnabled;
             const btn = document.getElementById('alert-sound-btn');
             if (btn) btn.textContent = alertSoundEnabled ? '🔔 Suara: ON' : '🔕 Suara: OFF';
+            if (alertSoundEnabled) {
+                const ctx = getAudioContext();
+                if (ctx) {
+                    // Bunyi konfirmasi singkat saat suara dinyalakan
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(740, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.17);
+                }
+            }
         }
 
-        function playEarlyWarningBeep(level) {
+        function playEarlyWarningBeep(level, isInside = false) {
             if (!alertSoundEnabled) return;
-            const now = Date.now();
-            if (now - lastBeepAt < 2500) return;
-            lastBeepAt = now;
+            const nowMs = Date.now();
+            if (nowMs - lastBeepAt < 1800) return;
+            lastBeepAt = nowMs;
+
             try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const playTone = (startOffset, duration, freq, type) => {
+                    const t0 = ctx.currentTime + startOffset;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, t0);
+
+                    gain.gain.setValueAtTime(0.001, t0);
+                    gain.gain.exponentialRampToValueAtTime(0.28, t0 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + duration + 0.02);
+                };
+
                 const lvl = normalizeLevel(level);
-                osc.type = lvl === 'TINGGI' ? 'sawtooth' : 'triangle';
-                osc.frequency.value = lvl === 'TINGGI' ? 880 : (lvl === 'SEDANG' ? 660 : 520);
-                gain.gain.setValueAtTime(0.08, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.36);
-            } catch (_) { }
+                const baseFreq = lvl === 'TINGGI' ? 920 : (lvl === 'SEDANG' ? 680 : 540);
+                const waveType = lvl === 'TINGGI' ? 'square' : 'triangle';
+                const pulses = isInside ? 3 : 2;
+
+                for (let i = 0; i < pulses; i++) {
+                    playTone(i * 0.24, 0.16, baseFreq, waveType);
+                }
+            } catch (_) {}
         }
 
         function showEarlyToast(badgeLabel, heading, message, meta, level) {
