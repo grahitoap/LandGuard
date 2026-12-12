@@ -33,6 +33,7 @@ Aplikasi web prototipe berbasis **Geospatial Intelligence (GeoInt)** dan **Locat
 
 2. **Jalankan Melalui Server Lokal / HTTPS**
 
+   * Jalankan LandGuard melalui (`https://landguard-pink.vercel.app/`)
    * Buka `index.html` menggunakan **VS Code Live Server**, Python (`python -m http.server 8080`), atau hosting HTTPS.
    * *Catatan:* Fitur **Geolocation (GPS)** dan **Web Audio API** memerlukan konteks aman (`localhost` atau `HTTPS`) serta izin akses lokasi dari browser.
 
